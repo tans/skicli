@@ -15,6 +15,7 @@ test('upgrade baseline includes both approved targets and blocks selected drift,
     for (const target of item.targets) {
       await mkdir(join(target.installDir, '.skillcli'), { recursive: true })
       await writeFile(join(target.installDir, 'SKILL.md'), 'original')
+      await mkdir(join(target.installDir, '.skillhub'), { recursive: true })
       await writeFile(join(target.installDir, '.skillhub/examples.json'), '{invalid but fingerprinted}')
       const snapshot = await snapshotSkillDirectory(target.installDir)
       target.fingerprint = snapshot.fingerprint
@@ -59,7 +60,7 @@ test('upgrade baseline includes both approved targets and blocks selected drift,
     const metadata = { ...item, version: item.targets[0]!.version, ...snapshot, agent: 'dsh', installedAt: item.targets[0]!.installedAt }
     await writeFile(metadataPath, JSON.stringify({ ...metadata, files: undefined }))
     // Authored metadata files cannot be considered owned without a recorded file baseline.
-    expect(await check()).toEqual({ status: 'blocked', reason: 'target-unavailable' })
+    expect(await check()).toEqual({ status: 'blocked', reason: 'metadata-invalid' })
     await writeFile(metadataPath, JSON.stringify(metadata))
     let reads = 0
     expect(await inspectUpgradeBaseline({ read: async () => {

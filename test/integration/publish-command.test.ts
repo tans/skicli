@@ -125,6 +125,7 @@ describe('publish command — P0', () => {
     const dir = await makeTempDir(['SKILL.md', '# Demo'])
     await mkdir(join(dir, '.skillcli'), { recursive: true })
     await writeFile(join(dir, '.skillcli', 'metadata.json'), '{"registry":"private"}')
+    await mkdir(join(dir, '.skillhub'), { recursive: true })
     await writeFile(join(dir, '.skillhub', 'examples.json'), '{invalid authored content}')
 
     const result = await runCli(['publish', dir, '--registry', registry.url], {
@@ -633,6 +634,7 @@ for (const format of ['directory', 'zip'] as const) {
       const content = state === 'ready' ? examplesContent : '{malformed author content}'
       if (state !== 'none') {
         await mkdir(join(directory, '.skillcli'), { recursive: true })
+        await mkdir(join(directory, '.skillhub'), { recursive: true })
         await writeFile(join(directory, '.skillhub/examples.json'), content)
       }
       let path = directory

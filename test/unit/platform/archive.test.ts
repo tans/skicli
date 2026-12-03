@@ -51,7 +51,7 @@ describe('archive helpers', () => {
   test.each(['.skillcli/metadata.json', '.skillcli/./metadata.json', '.SKILLHUB/METADATA.JSON', '.skillcli\\metadata.json', '.skillcli/metadata.json/child'])('install rejects reserved metadata alias %s before writing', async path => {
     const target = await mkdtemp(join(tmpdir(), 'skillhub-reserved-'))
     const archive = zipSync({ 'SKILL.md': new TextEncoder().encode('safe'), [path]: new TextEncoder().encode('untrusted') })
-    await expect(extractZip(archive.buffer as ArrayBuffer, target, { rejectInternalMetadata: true })).rejects.toThrow('Installer metadata')
+    await expect(extractZip(archive.buffer as ArrayBuffer, target, { rejectInternalMetadata: true })).rejects.toThrow(/(?:Foreign )?installer metadata/i)
     await expect(readFile(join(target, 'SKILL.md'))).rejects.toThrow()
   })
 

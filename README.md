@@ -4,7 +4,7 @@ Independent Agent Skills CLI for [skillhub.minapp.xin](https://skillhub.minapp.x
 
 ## Status
 
-Initial import from [tans/skillhub](https://github.com/tans/skillhub/tree/596f0a704fff018c27f5c149915ab7c26d23c8d9/cli) is prepared in the one-time import workflow. Review the import branch and build/test results before merging or publishing. npm package name availability is not yet verified.
+The initial independent CLI is derived from [tans/skillhub](https://github.com/tans/skillhub/tree/596f0a704fff018c27f5c149915ab7c26d23c8d9/cli) and is isolated under the SkillCLI command and state paths.
 
 ## Intended usage after publication
 

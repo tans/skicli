@@ -143,7 +143,7 @@ function exitUnknownCommand(command: string, json: boolean): never {
     lines.push('')
   }
 
-  lines.push('Usage:  skillhub <command> [flags]', '')
+  lines.push('Usage:  skillcli <command> [flags]', '')
   lines.push(renderCommandDirectory(), '')
   lines.push('Run "skillcli help" for more information.')
   return exitWithCliError(new CliError(`unknown command "${command}" for "skillcli"`, 5), json, lines.join('\n'))
@@ -153,7 +153,7 @@ function exitUnknownFlag(flag: string, json: boolean): never {
   return exitWithCliError(new CliError(`unknown flag: ${flag}`, 5), json, [
     `unknown flag: ${flag}`,
     '',
-    'Usage:  skillhub <command> [flags]',
+    'Usage:  skillcli <command> [flags]',
     '',
     renderCommandDirectory(),
     '',
@@ -182,7 +182,7 @@ function handleCliParseError(error: unknown, json: boolean): never {
       return exitWithCliError(new CliError('missing required argument', 5), json, [
         'Error: missing required argument',
         '',
-        `Usage:  skillhub ${cmdName}`,
+        `Usage:  skillcli ${cmdName}`,
         '',
         `Run "skillcli help ${firstWord}" for more information.`
       ].join('\n'))

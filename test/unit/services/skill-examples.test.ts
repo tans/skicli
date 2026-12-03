@@ -41,6 +41,7 @@ test('packaged examples participate in fingerprint and recovery ownership even w
   const root = join(env.cwd, 'skill')
   await mkdir(join(root, '.skillcli'), { recursive: true })
   await writeFile(join(root, 'SKILL.md'), '# skill')
+  await mkdir(join(root, '.skillhub'), { recursive: true })
   const path = join(root, '.skillhub/examples.json')
   await writeFile(path, bytes(valid))
   const snapshot = await snapshotSkillDirectory(root)
@@ -64,7 +65,7 @@ test('packaged examples participate in fingerprint and recovery ownership even w
 
 test('recognizes the normative protocol examples shared with server and schema checks', async () => {
   for (const name of ['skill-examples.valid.json', 'skill-examples.empty.json']) {
-    const content = await readFile(new URL('../../../../openspec/changes/add-dsh-native-plugin/contracts/' + name, import.meta.url))
+    const content = await readFile(new URL('../../fixtures/' + name, import.meta.url))
     expect(parseSkillExamples(content)).toMatchObject({ state: 'ready' })
   }
 })

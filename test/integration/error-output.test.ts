@@ -7,7 +7,7 @@ describe('cli error output', () => {
 
     expect(result.exitCode).toBe(5)
     expect(result.stderr).toContain('unknown command "foo" for "skillcli"')
-    expect(result.stderr).toContain('Usage:  skillhub <command> [flags]')
+    expect(result.stderr).toContain('Usage:  skillcli <command> [flags]')
     expect(result.stderr).toContain('Available commands:')
     expect(result.stderr).toContain('help       Show available commands')
     expect(result.stderr).toContain('publish    Publish a local skill package')
@@ -46,7 +46,7 @@ describe('cli error output', () => {
 
     expect(result.exitCode).toBe(5)
     expect(result.stderr).toContain('unknown flag: --badflag')
-    expect(result.stderr).toContain('Usage:  skillhub <command> [flags]')
+    expect(result.stderr).toContain('Usage:  skillcli <command> [flags]')
     expect(result.stderr).toContain('Available commands:')
     expect(result.stderr).toContain('version    Show installed CLI version')
   })

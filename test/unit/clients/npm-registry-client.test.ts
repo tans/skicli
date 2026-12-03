@@ -13,7 +13,7 @@ describe('NpmRegistryClient', () => {
     })
 
     await expect(client.latestVersion()).resolves.toBe('1.2.3')
-    expect(requestedUrl).toBe('https://registry.npmmirror.com/%40astron-team%2Fskillhub/latest')
+    expect(requestedUrl).toBe('https://registry.npmmirror.com/skillcli/latest')
   })
 
   test('uses SkillHub registry override before npm registry env vars', async () => {
@@ -29,7 +29,7 @@ describe('NpmRegistryClient', () => {
     })
 
     await expect(client.latestVersion()).resolves.toBe('1.2.3')
-    expect(requestedUrl).toBe('https://skillhub-registry.example.test/npm/%40astron-team%2Fskillhub/latest')
+    expect(requestedUrl).toBe('https://skillhub-registry.example.test/npm/skillcli/latest')
   })
 
   test('resolves registry env names case-insensitively for Windows compatibility', async () => {
@@ -39,11 +39,11 @@ describe('NpmRegistryClient', () => {
       return Response.json({ version: '1.2.3' })
     }) as typeof fetch
     const client = new NpmRegistryClient(successfulFetch, 10_000, {
-      skillhub_npm_registry: 'https://windows-env.example.test'
+      SKILLCLI_NPM_REGISTRY: 'https://windows-env.example.test'
     })
 
     await expect(client.latestVersion()).resolves.toBe('1.2.3')
-    expect(requestedUrl).toBe('https://windows-env.example.test/%40astron-team%2Fskillhub/latest')
+    expect(requestedUrl).toBe('https://windows-env.example.test/skillcli/latest')
   })
 
   test('ignores empty registry env values before falling back', async () => {
@@ -59,7 +59,7 @@ describe('NpmRegistryClient', () => {
     })
 
     await expect(client.latestVersion()).resolves.toBe('1.2.3')
-    expect(requestedUrl).toBe('https://registry.example.test/%40astron-team%2Fskillhub/latest')
+    expect(requestedUrl).toBe('https://registry.example.test/skillcli/latest')
   })
 
   test('uses the default npm registry when no registry is configured', async () => {
@@ -71,7 +71,7 @@ describe('NpmRegistryClient', () => {
     const client = new NpmRegistryClient(successfulFetch, 10_000, {})
 
     await expect(client.latestVersion()).resolves.toBe('1.2.3')
-    expect(requestedUrl).toBe('https://registry.npmjs.org/%40astron-team%2Fskillhub/latest')
+    expect(requestedUrl).toBe('https://registry.npmjs.org/skillcli/latest')
   })
 
   test('classifies network failures as CLI errors', async () => {

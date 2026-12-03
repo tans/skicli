@@ -708,6 +708,7 @@ describe('sync command', () => {
     await mkdir(join(skillDir, '.skillcli'), { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '---\nname: demo\ndescription: Demo\nversion: 1.0.0\n---\n')
     await writeFile(join(skillDir, '.skillcli', 'metadata.json'), '{"must":"not be uploaded"}')
+    await mkdir(join(skillDir, '.skillhub'), { recursive: true })
     await writeFile(join(skillDir, '.skillhub', 'examples.json'), '{invalid authored content}')
     const registry = await startFakeRegistry({ token: 'token', publishStatus: 'UPLOADED' })
 
@@ -875,6 +876,7 @@ test.each([true, false])('sync push keeps malformed examples and reports nonbloc
   const env = await createTempHome()
   const directory = await makeLocalSkill(env.cwd)
   await mkdir(join(directory, '.skillcli'), { recursive: true })
+  await mkdir(join(directory, '.skillhub'), { recursive: true })
   await writeFile(join(directory, '.skillhub/examples.json'), '{invalid but publishable}')
   const registry = await startFakeRegistry({ token: 'token' })
   try {
