@@ -15,7 +15,7 @@ for item in (source / "cli").iterdir():
     if item.name == "README.md":
         target = root / "UPSTREAM-CLI.md"
     if item.is_dir():
-        shutil.copytree(item, target)
+        shutil.copytree(item, target, dirs_exist_ok=True)
     else:
         shutil.copy2(item, target)
 
