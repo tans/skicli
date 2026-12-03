@@ -20,7 +20,7 @@ for item in (source / "cli").iterdir():
         shutil.copy2(item, target)
 
 pkg = json.loads((root / "package.json").read_text())
-pkg.update(name="skillcli", version="0.1.0",
+pkg.update(name="skicli", version="0.1.0",
            description="CLI for managing Agent Skills on skillhub.minapp.xin",
            homepage="https://skillhub.minapp.xin",
            repository={"type":"git","url":"git+https://github.com/tans/skillcli.git"},
@@ -52,7 +52,7 @@ for path in [*root.glob("src/**/*"), *root.glob("test/**/*"), root / ".env.examp
     s = s.replace("SkillHub CLI", "SkillCLI")
     s = s.replace("Updated skillhub ", "Updated skillcli ")
     if path.name == "bun.lock":
-        s = s.replace('"name": "skillhub"', '"name": "skillcli"')
+        s = s.replace('"name": "skillhub"', '"name": "skicli"')
     if path == root / "src/generated/pkg-info.ts":
         s = re.sub(r'export const PKG_VERSION = "[^"]+"', 'export const PKG_VERSION = "0.1.0"', s)
     path.write_text(s)

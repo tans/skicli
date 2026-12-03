@@ -61,7 +61,7 @@ describe('updateCommand branches', () => {
     const deps = buildDeps({ latest: '99.0.0', mode: 'npx', runResult: { success: true, output: '' } })
     const out = await updateCommand({}, deps)
     expect(out).toContain(`Update available: ${CLI_VERSION} -> 99.0.0`)
-    expect(out).toContain('npx skillcli')
+    expect(out).toContain('npx skicli')
   })
 
   test('available-not-updated branch — npx mode (--json)', async () => {
@@ -73,7 +73,7 @@ describe('updateCommand branches', () => {
     expect(parsed.from).toBe(CLI_VERSION)
     expect(parsed.to).toBe('99.0.0')
     expect(typeof parsed.next).toBe('string')
-    expect(parsed.next).toContain('npx skillcli')
+    expect(parsed.next).toContain('npx skicli')
   })
 
   test('error branch — npm-global with run() failure throws CliError', async () => {

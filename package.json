@@ -1,5 +1,5 @@
 {
-  "name": "skillcli",
+  "name": "skicli",
   "version": "0.1.0",
   "description": "CLI for managing Agent Skills on skillhub.minapp.xin",
   "keywords": [
@@ -22,7 +22,7 @@
   "type": "module",
   "packageManager": "bun@1.3.13",
   "bin": {
-    "skillcli": "./dist/index.js"
+    "skillcli": "dist/index.js"
   },
   "files": [
     "dist",

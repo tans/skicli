@@ -9,7 +9,7 @@ The initial independent CLI is derived from [tans/skillhub](https://github.com/t
 ## Intended usage after publication
 
 ```sh
-npm install -g skillcli
+npm install -g skicli
 skillcli login
 skillcli search pdf
 skillcli install pdf --agent codex
@@ -35,11 +35,11 @@ npm pack --dry-run
 
 ## Release
 
-Confirm the npm name with `npm view skillcli`, log in as tans, and publish the first verified package locally with `npm publish --access public`. Configure npm Trusted Publishing for repository tans/skillcli and workflow publish.yml before pushing a version tag. Do not publish until the tests and isolation review pass.
+Confirm the npm name with `npm view skicli`, log in as tans, and publish the first verified package locally with `npm publish --access public`. Configure npm Trusted Publishing for repository tans/skillcli and workflow publish.yml before pushing a version tag. Do not publish until the tests and isolation review pass.
 
 ## Isolation contract
 
-- Command: skillcli; npm package: skillcli; default registry: https://skillhub.minapp.xin.
+- Command: skillcli; npm package: skicli; default registry: https://skillhub.minapp.xin.
 - State: ~/.skillcli; environment: SKILLCLI_*; installation metadata: .skillcli/metadata.json.
 - Preserve the existing SkillHub server REST contract, source identity, and .skillhub/examples.json package convention.
 - Keep cross-client target locks shared. Never overwrite an unmanaged or foreign installation.
