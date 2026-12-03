@@ -11,11 +11,11 @@
   ],
   "homepage": "https://skillhub.minapp.xin",
   "bugs": {
-    "url": "https://github.com/tans/skillcli/issues"
+    "url": "https://github.com/tans/skicli/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tans/skillcli.git"
+    "url": "git+https://github.com/tans/skicli.git"
   },
   "license": "Apache-2.0",
   "author": "iFLYTEK",

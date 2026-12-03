@@ -1,8 +1,5 @@
 name: Import upstream CLI (one time)
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/import-cli.yml', 'scripts/import-upstream.py']
   workflow_dispatch:
 permissions:
   contents: write

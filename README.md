@@ -35,7 +35,7 @@ npm pack --dry-run
 
 ## Release
 
-Confirm the npm name with `npm view skicli`, log in as tans, and publish the first verified package locally with `npm publish --access public`. Configure npm Trusted Publishing for repository tans/skillcli and workflow publish.yml before pushing a version tag. Do not publish until the tests and isolation review pass.
+Confirm the npm name with `npm view skicli`, log in as tans, and publish the first verified package locally with `npm publish --access public`. Configure npm Trusted Publishing for repository tans/skicli and workflow publish.yml before pushing a version tag. Do not publish until the tests and isolation review pass.
 
 ## Isolation contract
 

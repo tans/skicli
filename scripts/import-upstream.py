@@ -23,8 +23,8 @@ pkg = json.loads((root / "package.json").read_text())
 pkg.update(name="skicli", version="0.1.0",
            description="CLI for managing Agent Skills on skillhub.minapp.xin",
            homepage="https://skillhub.minapp.xin",
-           repository={"type":"git","url":"git+https://github.com/tans/skillcli.git"},
-           bugs={"url":"https://github.com/tans/skillcli/issues"},
+           repository={"type":"git","url":"git+https://github.com/tans/skicli.git"},
+           bugs={"url":"https://github.com/tans/skicli/issues"},
            bin={"skillcli":"./dist/index.js"})
 # Preserve upstream authorship and license.
 pkg["contributors"] = ["tans"]
