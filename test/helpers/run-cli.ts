@@ -3,15 +3,15 @@ import { fileURLToPath } from 'node:url'
 
 /**
  * Spawn the CLI with a clean environment so host-shell exports like
- * SKILLCLI_REGISTRY or SKILLCLI_TOKEN don't leak into the test process and
+ * SKICLI_REGISTRY or SKICLI_TOKEN don't leak into the test process and
  * silently override stored credentials/config. Tests can still inject any
- * SKILLCLI_* variable explicitly via the `env` argument.
+ * SKICLI_* variable explicitly via the `env` argument.
  */
 function sanitizeProcessEnv(): Record<string, string> {
   const cleaned: Record<string, string> = {}
   for (const [key, value] of Object.entries(process.env)) {
     if (typeof value !== 'string') continue
-    if (key.startsWith('SKILLCLI_')) continue
+    if (key.startsWith('SKICLI_')) continue
     cleaned[key] = value
   }
   return cleaned

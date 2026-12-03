@@ -35,7 +35,7 @@ for path in [*root.glob("src/**/*"), *root.glob("test/**/*"), root / ".env.examp
     s = path.read_text()
     s = s.replace("@astron-team/skillhub", "skicli")
     s = s.replace("https://skill.xfyun.cn", "https://skillhub.minapp.xin")
-    s = s.replace("SKILLHUB_", "SKILLCLI_")
+    s = s.replace("SKILLHUB_", "SKICLI_")
     # Keep the common target lock and server protocol identifiers unchanged.
     # Keep the package's .skillhub/examples.json format unchanged.
     lines = []

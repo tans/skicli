@@ -52,7 +52,7 @@ async function killOwned(child: ReturnType<typeof Bun.spawn>) {
   expect(await exited(child.exited)).not.toBe(0)
 }
 function childCommand(name: string, args: string[]): string[] {
-  const node = process.env.SKILLCLI_TEST_RESET_NODE, bundles = process.env.SKILLCLI_TEST_RESET_BUNDLES
+  const node = process.env.SKICLI_TEST_RESET_NODE, bundles = process.env.SKICLI_TEST_RESET_BUNDLES
   if (node) {
     if (!bundles) throw Error('Node reset fixture bundle directory is required')
     return [node, join(bundles, name.replace(/\.ts$/, '.js')), ...args]
@@ -133,9 +133,9 @@ test('real killed file-reset writers recover five boundaries in enabled and disa
     if (failures.length) throw new AggregateError(failures.map(r => r.reason), 'Killed reset recovery matrix failed')
     passed = true
   } finally {
-    if (process.env.SKILLCLI_TEST_EVIDENCE_DIR) {
-      await mkdir(process.env.SKILLCLI_TEST_EVIDENCE_DIR, { recursive: true })
-      await writeFile(join(process.env.SKILLCLI_TEST_EVIDENCE_DIR, 'reset-crash-matrix.json'), JSON.stringify({ passed, platform: process.platform, executable: process.execPath, childExecutable: process.env.SKILLCLI_TEST_RESET_NODE ?? process.execPath, evidence }, null, 2))
+    if (process.env.SKICLI_TEST_EVIDENCE_DIR) {
+      await mkdir(process.env.SKICLI_TEST_EVIDENCE_DIR, { recursive: true })
+      await writeFile(join(process.env.SKICLI_TEST_EVIDENCE_DIR, 'reset-crash-matrix.json'), JSON.stringify({ passed, platform: process.platform, executable: process.execPath, childExecutable: process.env.SKICLI_TEST_RESET_NODE ?? process.execPath, evidence }, null, 2))
     }
     await Promise.all(fixtures.map(async f => { await f.server.stop(true); await rm(f.home, { recursive: true, force: true }) }))
   }

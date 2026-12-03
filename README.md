@@ -40,7 +40,8 @@ Confirm the npm name with `npm view skicli`, log in as tans, and publish the fir
 ## Isolation contract
 
 - Command: skicli; npm package: skicli; default registry: https://skillhub.minapp.xin.
-- State: ~/.skillcli; environment: SKILLCLI_*; installation metadata: .skillcli/metadata.json.
+- State: `~/.skillcli`. Installation metadata: `.skillcli/metadata.json`.
+- Environment: `SKICLI_REGISTRY` and `SKICLI_TOKEN` configure access to SkillHub. `SKICLI_NPM_REGISTRY` controls where the CLI checks for updates. Starting with the next release, replace the old `SKILLCLI_` prefix with `SKICLI_` in shell and CI configuration.
 - Preserve the existing SkillHub server REST contract, source identity, and .skillhub/examples.json package convention.
 - Keep cross-client target locks shared. Never overwrite an unmanaged or foreign installation.
 - Test coexistence with upstream SkillHub, including install/upgrade/remove, concurrent access, and credential isolation before release.

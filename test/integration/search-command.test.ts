@@ -10,7 +10,7 @@ afterEach(() => {
 })
 
 describe('search command', () => {
-  test('--token sends bearer auth and takes priority over SKILLCLI_TOKEN', async () => {
+  test('--token sends bearer auth and takes priority over SKICLI_TOKEN', async () => {
     let capturedAuth = ''
     const server = Bun.serve({
       port: 0,
@@ -34,7 +34,7 @@ describe('search command', () => {
     try {
       const result = await runCli(
         ['search', 'pdf', '--registry', `http://localhost:${server.port}`, '--token', 'sk_ok'],
-        { SKILLCLI_TOKEN: 'sk_bad' }
+        { SKICLI_TOKEN: 'sk_bad' }
       )
 
       expect(result.exitCode).toBe(0)

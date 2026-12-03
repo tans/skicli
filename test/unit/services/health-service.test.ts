@@ -31,7 +31,7 @@ async function install(home: string, cwd: string, options: { modified?: boolean;
   await save(home, 'inventory', { schemaVersion: 2, records: [{ registry: metadata.registry, namespace: 'global', slug: 'example', targets: [target] }] })
   return dir
 }
-const env = { SKILLCLI_REGISTRY: 'https://registry.example.com' }
+const env = { SKICLI_REGISTRY: 'https://registry.example.com' }
 
 describe('read-only health diagnosis', () => {
   test('an empty HOME falls back to USERPROFILE without creating state', async () => {
@@ -63,7 +63,7 @@ describe('read-only health diagnosis', () => {
     await save(home, 'config', { registry: 'https://configured.example.com', unknown: 'retained' })
     await save(home, 'credentials', { tokens: { 'https://selected.example.com': 'sk_stored_secret', 'https://other.example.com': 'sk_other_secret' } })
     const dir = await install(home, cwd, { registry: 'https://other.example.com' }); await rm(dir, { recursive: true })
-    const result = await runHealth({ offline: true, registry: 'https://selected.example.com', token: 'sk_explicit_secret' }, { home, env: { ...env, SKILLCLI_TOKEN: 'sk_env_secret' } })
+    const result = await runHealth({ offline: true, registry: 'https://selected.example.com', token: 'sk_explicit_secret' }, { home, env: { ...env, SKICLI_TOKEN: 'sk_env_secret' } })
     expect(result.registrySource).toBe('argument'); expect(result.credentialSource).toBe('argument')
     expect(result.ok).toBe(true)
     expect(JSON.stringify(result)).not.toContain('sk_')

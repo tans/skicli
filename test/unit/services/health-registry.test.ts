@@ -52,7 +52,7 @@ describe('bounded registry diagnosis', () => {
       await writeFile(join(home, '.skillcli/credentials.json'), JSON.stringify({ tokens: { [selected]: token } }))
     }
     const result = await runHealth({ registry: selected, ...(source === 'argument' ? { token } : {}) }, {
-      home, env: source === 'environment' ? { SKILLCLI_TOKEN: token } : {}, fetch: async () => new Response(null, { status: 401 })
+      home, env: source === 'environment' ? { SKICLI_TOKEN: token } : {}, fetch: async () => new Response(null, { status: 401 })
     })
     const next = result.checks.find(x => x.id === 'identity')?.next
     expect(result.registry).toBe(selected)
@@ -62,10 +62,10 @@ describe('bounded registry diagnosis', () => {
     expect(next).not.toContain(selected)
     expect(next).toContain('--registry')
   })
-  test.each([['argument', { token }, {}], ['environment', {}, { SKILLCLI_TOKEN: token }]] as const)('%s token failure identifies its override source', async (source, options, env) => {
+  test.each([['argument', { token }, {}], ['environment', {}, { SKICLI_TOKEN: token }]] as const)('%s token failure identifies its override source', async (source, options, env) => {
     const result = await runHealth({ registry, ...options }, { home: await fixture(), env, fetch: async () => new Response(null, { status: 401 }) })
     expect(result.credentialSource).toBe(source); expect(result.exitCode).toBe(2)
-    expect(result.checks.find(x => x.id === 'identity')?.next).toContain(source === 'argument' ? 'without --token' : 'SKILLCLI_TOKEN')
+    expect(result.checks.find(x => x.id === 'identity')?.next).toContain(source === 'argument' ? 'without --token' : 'SKICLI_TOKEN')
   })
   test.each([[500, 3], [503, 3], [429, 1], [404, 1]])('HTTP %i remains an HTTP failure with exit %i', async (status, exit) => {
     const result = await runHealth({ registry, token }, { home: await fixture(), env: {}, fetch: async () => Response.json({ msg: token }, { status }) })

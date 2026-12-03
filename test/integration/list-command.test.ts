@@ -427,11 +427,11 @@ describe('list command', () => {
   })
 
   // -------------------------------------------------------------------------
-  // P1: SKILLCLI_REGISTRY env scopes list to the env-specified registry
+  // P1: SKICLI_REGISTRY env scopes list to the env-specified registry
   // (registry priority --registry > env > config > default also applies to
   //  list, not just to network-touching commands).
   // -------------------------------------------------------------------------
-  test('SKILLCLI_REGISTRY env scopes list to that registry, hiding the other', async () => {
+  test('SKICLI_REGISTRY env scopes list to that registry, hiding the other', async () => {
     const { home } = await createTempHome()
     const dirA = join(home, 'a', 'codex', 'one')
     const dirB = join(home, 'b', 'codex', 'two')
@@ -449,10 +449,10 @@ describe('list command', () => {
       }
     ])
 
-    // No --registry flag — scope comes from SKILLCLI_REGISTRY env.
+    // No --registry flag — scope comes from SKICLI_REGISTRY env.
     const result = await runCli(
       ['list', '--json'],
-      { HOME: home, USERPROFILE: home, SKILLCLI_REGISTRY: FAKE_REGISTRY_B }
+      { HOME: home, USERPROFILE: home, SKICLI_REGISTRY: FAKE_REGISTRY_B }
     )
     expect(result.exitCode).toBe(0)
     const json = JSON.parse(result.stdout) as { items: Array<{ slug: string }> }

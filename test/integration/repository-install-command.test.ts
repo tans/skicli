@@ -41,7 +41,7 @@ async function fixture() {
   servers.push(server)
   const target = join(env.cwd, 'skills')
   const run = (extra: string[] = []) => runCli(['repository', 'install', '42', '--dir', target, '--registry', server.url.origin,
-    '--json', ...extra], { HOME: env.home, USERPROFILE: env.home, SKILLCLI_TOKEN: 'sk_repository_test' })
+    '--json', ...extra], { HOME: env.home, USERPROFILE: env.home, SKICLI_TOKEN: 'sk_repository_test' })
   return { env, plan, requests, target, run, failBeta: () => { failDownload = true } }
 }
 

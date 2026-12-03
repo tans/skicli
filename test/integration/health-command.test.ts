@@ -49,7 +49,7 @@ describe('doctor --health subprocess contract', () => {
     await save(f.home, 'inventory', { items: [] })
     const names = ['config', 'credentials', 'inventory']
     const before = await Promise.all(names.map(name => readFile(join(f.home, '.skillcli', name + '.json'))))
-    const result = await runCli(['doctor', '--health', '--registry', selected, '--token', token, '--json'], { ...f.env, SKILLCLI_REGISTRY: other, SKILLCLI_TOKEN: 'sk_environment_fixture' }, { cwd: f.cwd })
+    const result = await runCli(['doctor', '--health', '--registry', selected, '--token', token, '--json'], { ...f.env, SKICLI_REGISTRY: other, SKICLI_TOKEN: 'sk_environment_fixture' }, { cwd: f.cwd })
     expect(result.exitCode).toBe(0); expect(result.stderr).toBe(''); expect(calls).toBe(1); expect(otherCalls).toBe(0)
     const report = JSON.parse(result.stdout); expect(report.registrySource).toBe('argument'); expect(report.credentialSource).toBe('argument')
     expect(result.stdout).not.toContain(token)

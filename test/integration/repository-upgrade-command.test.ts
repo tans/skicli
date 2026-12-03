@@ -45,7 +45,7 @@ async function fixture(count = 2) {
   servers.push(server)
   const target = join(env.cwd, 'skills')
   const run = (action: string, extra: string[] = []) => runCli(['repository', action, '42', '--dir', target, '--registry', server.url.origin, '--json', ...extra],
-    { HOME: env.home, USERPROFILE: env.home, SKILLCLI_TOKEN: 'fake_read_token' })
+    { HOME: env.home, USERPROFILE: env.home, SKICLI_TOKEN: 'fake_read_token' })
   const metadata = async (slug: string) => JSON.parse(await readFile(join(target, slug, '.skillcli/metadata.json'), 'utf8'))
   return { env, plan, requests, target, run, add, metadata, deny: (slug: string) => { denied = slug } }
 }

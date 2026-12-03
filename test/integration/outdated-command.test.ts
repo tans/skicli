@@ -291,7 +291,7 @@ describe('outdated command', () => {
     const before = await snapshotTree(env.home, env.cwd)
     const downloads = [registry.received.downloads, other.received.downloads]
 
-    const selected = { ...cliEnv, SKILLCLI_REGISTRY: registry.url }
+    const selected = { ...cliEnv, SKICLI_REGISTRY: registry.url }
     const current = await runCli(['outdated', '--json'], selected, { cwd: env.cwd })
     expect(current.exitCode).toBe(0)
     expect(JSON.parse(current.stdout)).toMatchObject({ registry: registry.url,

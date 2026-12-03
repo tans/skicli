@@ -23,7 +23,7 @@ describe('NpmRegistryClient', () => {
       return Response.json({ version: '1.2.3' })
     }) as typeof fetch
     const client = new NpmRegistryClient(successfulFetch, 10_000, {
-      SKILLCLI_NPM_REGISTRY: 'https://skillhub-registry.example.test/npm/',
+      SKICLI_NPM_REGISTRY: 'https://skillhub-registry.example.test/npm/',
       npm_config_registry: 'https://lower-priority.example.test',
       NPM_CONFIG_REGISTRY: 'https://lowest-priority.example.test'
     })
@@ -39,7 +39,7 @@ describe('NpmRegistryClient', () => {
       return Response.json({ version: '1.2.3' })
     }) as typeof fetch
     const client = new NpmRegistryClient(successfulFetch, 10_000, {
-      SKILLCLI_NPM_REGISTRY: 'https://windows-env.example.test'
+      SKICLI_NPM_REGISTRY: 'https://windows-env.example.test'
     })
 
     await expect(client.latestVersion()).resolves.toBe('1.2.3')
@@ -53,7 +53,7 @@ describe('NpmRegistryClient', () => {
       return Response.json({ version: '1.2.3' })
     }) as typeof fetch
     const client = new NpmRegistryClient(successfulFetch, 10_000, {
-      SKILLCLI_NPM_REGISTRY: '   ',
+      SKICLI_NPM_REGISTRY: '   ',
       npm_config_registry: '',
       NPM_CONFIG_REGISTRY: 'https://registry.example.test'
     })
@@ -96,7 +96,7 @@ describe('NpmRegistryClient', () => {
   test('reports registry context for non-2xx responses', async () => {
     const failingFetch = (async () => new Response('{}', { status: 503 })) as unknown as typeof fetch
     const client = new NpmRegistryClient(failingFetch, 10_000, {
-      SKILLCLI_NPM_REGISTRY: 'https://registry.example.test'
+      SKICLI_NPM_REGISTRY: 'https://registry.example.test'
     })
 
     await expect(client.latestVersion()).rejects.toMatchObject({

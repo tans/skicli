@@ -3,7 +3,7 @@
  *
  * The unit test in test/unit/services/registry-service.test.ts pins the
  * resolution function in isolation. These tests verify the same priorities
- * are wired through the actual CLI subprocess: --flag > SKILLCLI_* env >
+ * are wired through the actual CLI subprocess: --flag > SKICLI_* env >
  * stored config / credentials > built-in default.
  *
  * Why this matters: a regression in the wiring (e.g. command forgets to
@@ -42,11 +42,11 @@ async function seedConfig(home: string, registryUrl: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Token priority: --token > SKILLCLI_TOKEN > stored
+// Token priority: --token > SKICLI_TOKEN > stored
 // ---------------------------------------------------------------------------
 
 describe('auth resolution — token priority', () => {
-  test('--token flag wins over SKILLCLI_TOKEN env', async () => {
+  test('--token flag wins over SKICLI_TOKEN env', async () => {
     const env = await createTempHome()
     registry = await startFakeRegistry({
       token: 'sk_from_flag',
@@ -55,13 +55,13 @@ describe('auth resolution — token priority', () => {
 
     const result = await runCli(
       ['whoami', '--registry', registry.url, '--token', 'sk_from_flag'],
-      { HOME: env.home, USERPROFILE: env.home, SKILLCLI_TOKEN: 'sk_wrong_from_env' }
+      { HOME: env.home, USERPROFILE: env.home, SKICLI_TOKEN: 'sk_wrong_from_env' }
     )
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('flag-user')
   })
 
-  test('SKILLCLI_TOKEN env wins over stored token', async () => {
+  test('SKICLI_TOKEN env wins over stored token', async () => {
     const env = await createTempHome()
     registry = await startFakeRegistry({
       token: 'sk_from_env',
@@ -71,7 +71,7 @@ describe('auth resolution — token priority', () => {
 
     const result = await runCli(
       ['whoami', '--registry', registry.url],
-      { HOME: env.home, USERPROFILE: env.home, SKILLCLI_TOKEN: 'sk_from_env' }
+      { HOME: env.home, USERPROFILE: env.home, SKICLI_TOKEN: 'sk_from_env' }
     )
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('env-user')
@@ -95,11 +95,11 @@ describe('auth resolution — token priority', () => {
 })
 
 // ---------------------------------------------------------------------------
-// Registry priority: --registry > SKILLCLI_REGISTRY > config.json
+// Registry priority: --registry > SKICLI_REGISTRY > config.json
 // ---------------------------------------------------------------------------
 
 describe('auth resolution — registry priority', () => {
-  test('--registry flag wins over SKILLCLI_REGISTRY env', async () => {
+  test('--registry flag wins over SKICLI_REGISTRY env', async () => {
     const env = await createTempHome()
     // Each registry only authenticates its own token. The wrong registry
     // would 401, so a successful whoami proves the right one was used.
@@ -114,13 +114,13 @@ describe('auth resolution — registry priority', () => {
 
     const result = await runCli(
       ['whoami', '--registry', registry.url, '--token', 'sk_a'],
-      { HOME: env.home, USERPROFILE: env.home, SKILLCLI_REGISTRY: registryB.url }
+      { HOME: env.home, USERPROFILE: env.home, SKICLI_REGISTRY: registryB.url }
     )
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('a-user')
   })
 
-  test('SKILLCLI_REGISTRY env wins over config.registry', async () => {
+  test('SKICLI_REGISTRY env wins over config.registry', async () => {
     const env = await createTempHome()
     registry = await startFakeRegistry({
       token: 'sk_env',
@@ -134,7 +134,7 @@ describe('auth resolution — registry priority', () => {
 
     const result = await runCli(
       ['whoami', '--token', 'sk_env'],
-      { HOME: env.home, USERPROFILE: env.home, SKILLCLI_REGISTRY: registry.url }
+      { HOME: env.home, USERPROFILE: env.home, SKICLI_REGISTRY: registry.url }
     )
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('env-reg')
