@@ -124,7 +124,7 @@ test('human output explains unavailable repository support and a safe next step'
   expect(result.stdout).toBe('')
   expect(result.stderr).toContain('Repository batch operations are not available')
   expect(result.stderr).toContain('Next:')
-  expect(result.stderr).toContain('skillcli install <coordinate>')
+  expect(result.stderr).toContain('skicli install <coordinate>')
   await f.assertUnchanged()
 })
 

@@ -5,126 +5,126 @@ import { CliError } from '../shared/errors'
 export const commands = {
   help: {
     summary: 'Show available commands',
-    usage: 'skillcli help [command] [--json]',
-    examples: ['skillcli help', 'skillcli help install', 'skillcli help --json']
+    usage: 'skicli help [command] [--json]',
+    examples: ['skicli help', 'skicli help install', 'skicli help --json']
   },
   version: {
     summary: 'Show installed CLI version',
-    usage: 'skillcli version [--json]',
-    examples: ['skillcli version', 'skillcli version --json', 'skillhub --version', 'skillhub -v']
+    usage: 'skicli version [--json]',
+    examples: ['skicli version', 'skicli version --json', 'skicli --version', 'skicli -v']
   },
   login: {
     summary: 'Log in with OAuth Device Flow or an API token',
-    usage: 'skillcli login [--token <token>] [--no-open] [--registry <url>] [--json]',
+    usage: 'skicli login [--token <token>] [--no-open] [--registry <url>] [--json]',
     examples: [
-      'skillcli login --registry https://skillhub.example.com',
-      'skillcli login --registry https://skillhub.example.com --no-open',
-      'skillcli login --token sk_xxx'
+      'skicli login --registry https://skillhub.example.com',
+      'skicli login --registry https://skillhub.example.com --no-open',
+      'skicli login --token sk_xxx'
     ]
   },
   logout: {
     summary: 'Remove local token',
-    usage: 'skillcli logout [--registry <url>] [--json]',
-    examples: ['skillcli logout']
+    usage: 'skicli logout [--registry <url>] [--json]',
+    examples: ['skicli logout']
   },
   whoami: {
     summary: 'Verify current token',
-    usage: 'skillcli whoami [--token <token>] [--registry <url>] [--json]',
-    examples: ['skillcli whoami', 'skillcli whoami --json']
+    usage: 'skicli whoami [--token <token>] [--registry <url>] [--json]',
+    examples: ['skicli whoami', 'skicli whoami --json']
   },
   search: {
     summary: 'Search published skills',
-    usage: 'skillcli search [query] [--limit <n>] [--registry <url>] [--token <token>] [--json]',
-    examples: ['skillcli search', 'skillcli search pdf', 'skillcli search pdf --token sk_xxx']
+    usage: 'skicli search [query] [--limit <n>] [--registry <url>] [--token <token>] [--json]',
+    examples: ['skicli search', 'skicli search pdf', 'skicli search pdf --token sk_xxx']
   },
   install: {
     summary: 'Install a skill locally',
-    usage: 'skillcli install <coordinate> [--scope <user|project>] [--namespace <slug>] [--version <v>] [--agent <profile>] [--dir <path>] [--force] [--registry <url>] [--token <token>] [--json]',
+    usage: 'skicli install <coordinate> [--scope <user|project>] [--namespace <slug>] [--version <v>] [--agent <profile>] [--dir <path>] [--force] [--registry <url>] [--token <token>] [--json]',
     examples: [
-      'skillcli install pdf-parser',
-      'skillcli install team/my-skill',
-      'skillcli install @team/my-skill',
-      'skillcli install team--my-skill',
-      'skillcli install pdf-parser --scope user',
-      'skillcli install pdf-parser --scope project --agent codex'
+      'skicli install pdf-parser',
+      'skicli install team/my-skill',
+      'skicli install @team/my-skill',
+      'skicli install team--my-skill',
+      'skicli install pdf-parser --scope user',
+      'skicli install pdf-parser --scope project --agent codex'
     ]
   },
   repository: {
     summary: 'Install, check or upgrade GitHub repository skills on compatible registries',
-    usage: 'skillcli repository <install|check|upgrade> <repository-id> [--scope <user|project> (install only)] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--check (upgrade only)] [--json]',
+    usage: 'skicli repository <install|check|upgrade> <repository-id> [--scope <user|project> (install only)] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--check (upgrade only)] [--json]',
     examples: [
-      'skillcli repository install 123456 --scope project --agent codex',
-      'skillcli repository install 123456 --dir ./skills --json',
-      'skillcli repository check 123456 --json',
-      'skillcli repository upgrade 123456 --agent codex --check'
+      'skicli repository install 123456 --scope project --agent codex',
+      'skicli repository install 123456 --dir ./skills --json',
+      'skicli repository check 123456 --json',
+      'skicli repository upgrade 123456 --agent codex --check'
     ]
   },
   suite: {
     summary: 'Manage Skill Suites on compatible registries',
-    usage: 'skillcli suite <install|check|upgrade|remove> <coordinate> [options]',
+    usage: 'skicli suite <install|check|upgrade|remove> <coordinate> [options]',
     examples: [
-      'skillcli suite install @global/marketing --scope user',
-      'skillcli suite check @global/marketing',
-      'skillcli suite upgrade @global/marketing --check',
-      'skillcli suite remove @global/marketing'
+      'skicli suite install @global/marketing --scope user',
+      'skicli suite check @global/marketing',
+      'skicli suite upgrade @global/marketing --check',
+      'skicli suite remove @global/marketing'
     ]
   },
   upgrade: {
     summary: 'Upgrade explicitly selected installed skills',
-    usage: 'skillcli upgrade <coordinate...> [--namespace <slug>] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--check] [--force] [--json]',
+    usage: 'skicli upgrade <coordinate...> [--namespace <slug>] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--check] [--force] [--json]',
     examples: [
-      'skillcli upgrade @global/skillhub-cli',
-      'skillcli upgrade @team/code-review @team/java-guide --check --json',
-      'skillcli upgrade code-review --namespace team --agent codex'
+      'skicli upgrade @global/skillhub-cli',
+      'skicli upgrade @team/code-review @team/java-guide --check --json',
+      'skicli upgrade code-review --namespace team --agent codex'
     ]
   },
   outdated: {
     summary: 'List installed skills with newer registry versions (read-only)',
-    usage: 'skillcli outdated [--namespace <slug>] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--json]',
+    usage: 'skicli outdated [--namespace <slug>] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--json]',
     examples: [
-      'skillcli outdated',
-      'skillcli outdated --namespace team --agent codex',
-      'skillcli outdated --json'
+      'skicli outdated',
+      'skicli outdated --namespace team --agent codex',
+      'skicli outdated --json'
     ]
   },
   sync: {
     summary: 'Synchronize and maintain namespace workspaces',
-    usage: 'skillcli sync pull --namespace <slug> [--skill <slug>] [options] | skillcli sync <status|diff|push> --namespace <slug> [options]',
+    usage: 'skicli sync pull --namespace <slug> [--skill <slug>] [options] | skicli sync <status|diff|push> --namespace <slug> [options]',
     examples: [
-      'skillcli sync pull --namespace team-a --skill code-review',
-      'skillcli sync status --namespace team-a --json',
-      'skillcli sync push --all --namespace team-a --submit-review'
+      'skicli sync pull --namespace team-a --skill code-review',
+      'skicli sync status --namespace team-a --json',
+      'skicli sync push --all --namespace team-a --submit-review'
     ]
   },
   list: {
     summary: 'List local installs',
-    usage: 'skillcli list [--agent <profile>] [--dir <path>] [--registry <url>] [--json]',
-    examples: ['skillcli list', 'skillcli list --agent codex']
+    usage: 'skicli list [--agent <profile>] [--dir <path>] [--registry <url>] [--json]',
+    examples: ['skicli list', 'skicli list --agent codex']
   },
   remove: {
     summary: 'Remove local or remote skill',
-    usage: 'skillcli remove <coordinate> [--agent <profile>] [--all] [--remote] [--hard] [--namespace <slug>] [--registry <url>] [--token <token>] [--json]',
+    usage: 'skicli remove <coordinate> [--agent <profile>] [--all] [--remote] [--hard] [--namespace <slug>] [--registry <url>] [--token <token>] [--json]',
     examples: [
-      'skillcli remove pdf-parser',
-      'skillcli remove team/my-skill',
-      'skillcli remove my-skill --namespace team',
-      'skillcli remove pdf-parser --remote --hard'
+      'skicli remove pdf-parser',
+      'skicli remove team/my-skill',
+      'skicli remove my-skill --namespace team',
+      'skicli remove pdf-parser --remote --hard'
     ]
   },
   doctor: {
     summary: 'Maintain inventory, or run explicit read-only health diagnosis',
-    usage: 'skillcli doctor [--json] | skillcli doctor --health [--offline] [--registry <url>] [--token <token>] [--json]',
-    examples: ['skillcli doctor', 'skillcli doctor --json', 'skillcli doctor --health', 'skillcli doctor --health --offline --json']
+    usage: 'skicli doctor [--json] | skicli doctor --health [--offline] [--registry <url>] [--token <token>] [--json]',
+    examples: ['skicli doctor', 'skicli doctor --json', 'skicli doctor --health', 'skicli doctor --health --offline --json']
   },
   publish: {
     summary: 'Publish a local skill package',
-    usage: 'skillcli publish <path> [--namespace <slug>] [--visibility <public|namespace-only|private>] [--dry-run] [--registry <url>] [--token <token>] [--json]',
-    examples: ['skillcli publish ./my-skill', 'skillcli publish ./my-skill --namespace myspace']
+    usage: 'skicli publish <path> [--namespace <slug>] [--visibility <public|namespace-only|private>] [--dry-run] [--registry <url>] [--token <token>] [--json]',
+    examples: ['skicli publish ./my-skill', 'skicli publish ./my-skill --namespace myspace']
   },
   update: {
     summary: 'Check or update CLI itself',
-    usage: 'skillcli update [--check] [--json]',
-    examples: ['skillcli update --check', 'skillcli update']
+    usage: 'skicli update [--check] [--json]',
+    examples: ['skicli update --check', 'skicli update']
   }
 } as const
 
@@ -139,7 +139,7 @@ export async function helpCommand(args: string[]): Promise<string> {
   if (topic && !detail) {
     throw new CliError(`unknown help topic: ${topic}`, EXIT.usage, {
       topic,
-      next: 'run `skillcli help` to list available commands'
+      next: 'run `skicli help` to list available commands'
     })
   }
   if (json) {

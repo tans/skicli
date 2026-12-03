@@ -35,7 +35,7 @@ export async function publishCommand(path: string, options: PublishCommandOption
   const visibility = options.visibility ?? 'public'
 
   if (!token) {
-    throw new CliError('authentication required for publish', EXIT.auth, { next: 'run `skillcli login`' })
+    throw new CliError('authentication required for publish', EXIT.auth, { next: 'run `skicli login`' })
   }
 
   // Create or read archive

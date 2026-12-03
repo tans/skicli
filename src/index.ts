@@ -22,7 +22,7 @@ import { EXIT } from './shared/constants'
 import { CliError } from './shared/errors'
 import { renderError } from './shared/output'
 
-const cli = cac('skillcli')
+const cli = cac('skicli')
 
 /** Normalize cac's repeatable option: string | string[] | undefined -> string[] | undefined */
 function toArray(val: string | string[] | undefined): string[] | undefined {
@@ -135,7 +135,7 @@ function exitWithCliError(error: CliError, json: boolean, humanOutput?: string):
 
 function exitUnknownCommand(command: string, json: boolean): never {
   const suggestions = findCommandSuggestions(command)
-  const lines = [`unknown command "${command}" for "skillcli"`, '']
+  const lines = [`unknown command "${command}" for "skicli"`, '']
 
   if (suggestions.length > 0) {
     lines.push(`Did you mean ${suggestions.length === 1 ? 'this' : 'one of these'}?`)
@@ -143,21 +143,21 @@ function exitUnknownCommand(command: string, json: boolean): never {
     lines.push('')
   }
 
-  lines.push('Usage:  skillcli <command> [flags]', '')
+  lines.push('Usage:  skicli <command> [flags]', '')
   lines.push(renderCommandDirectory(), '')
-  lines.push('Run "skillcli help" for more information.')
-  return exitWithCliError(new CliError(`unknown command "${command}" for "skillcli"`, 5), json, lines.join('\n'))
+  lines.push('Run "skicli help" for more information.')
+  return exitWithCliError(new CliError(`unknown command "${command}" for "skicli"`, 5), json, lines.join('\n'))
 }
 
 function exitUnknownFlag(flag: string, json: boolean): never {
   return exitWithCliError(new CliError(`unknown flag: ${flag}`, 5), json, [
     `unknown flag: ${flag}`,
     '',
-    'Usage:  skillcli <command> [flags]',
+    'Usage:  skicli <command> [flags]',
     '',
     renderCommandDirectory(),
     '',
-    'Run "skillcli help" for more information.'
+    'Run "skicli help" for more information.'
   ].join('\n'))
 }
 
@@ -182,9 +182,9 @@ function handleCliParseError(error: unknown, json: boolean): never {
       return exitWithCliError(new CliError('missing required argument', 5), json, [
         'Error: missing required argument',
         '',
-        `Usage:  skillcli ${cmdName}`,
+        `Usage:  skicli ${cmdName}`,
         '',
-        `Run "skillcli help ${firstWord}" for more information.`
+        `Run "skicli help ${firstWord}" for more information.`
       ].join('\n'))
     }
 
@@ -445,7 +445,7 @@ cli
       if (options.offline !== undefined && typeof options.offline !== 'boolean'
         || options.registry !== undefined && typeof options.registry !== 'string'
         || options.token !== undefined && typeof options.token !== 'string') {
-        throw new CliError('Invalid doctor health options; use skillcli help doctor.', EXIT.usage)
+        throw new CliError('Invalid doctor health options; use skicli help doctor.', EXIT.usage)
       }
       const result = await healthCommand(options)
       process.exitCode = result.exitCode

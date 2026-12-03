@@ -192,7 +192,7 @@ export class SkillHubClient {
   async repositoryInstallPlan(repositoryId: string): Promise<RepositoryInstallPlan> {
     const response = await this.getResponse(`/github-repositories/${encodeURIComponent(repositoryId)}/install-plan`)
     const next = 'Check whether this registry enables repository batch operations and verify the repository ID. '
-      + 'Use `skillcli install <coordinate>` for an individual published skill.'
+      + 'Use `skicli install <coordinate>` for an individual published skill.'
     if (!response.ok) {
       const error = await this.createResponseError(response, 'json')
       // An untyped 404 can mean a missing endpoint or an unavailable resource. Do not
@@ -490,7 +490,7 @@ export class SkillHubClient {
     if (response.status === 401) {
       fallback = 'authentication failed'
       exitCode = EXIT.auth
-      details.next = 'run `skillcli login`'
+      details.next = 'run `skicli login`'
     } else if (response.status === 403) {
       fallback = 'access denied'
       exitCode = EXIT.auth

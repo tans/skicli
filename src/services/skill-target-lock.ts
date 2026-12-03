@@ -131,7 +131,7 @@ async function ensureAcquisitionGateDirectory(gatePath: string): Promise<void> {
   }
   const details = await lstat(gatePath)
   if (!details.isDirectory() || details.isSymbolicLink()) {
-    throw new Error(`unsafe SkillCLI acquisition gate directory: ${gatePath}`)
+    throw new Error(`unsafe skicli acquisition gate directory: ${gatePath}`)
   }
 }
 
@@ -228,7 +228,7 @@ async function unlinkIfPresent(path: string): Promise<void> {
 }
 
 function compromisedGateError(gatePath: string): Error {
-  return Object.assign(new Error(`SkillCLI acquisition gate was replaced: ${gatePath}`), {
+  return Object.assign(new Error(`skicli acquisition gate was replaced: ${gatePath}`), {
     code: 'ECOMPROMISED'
   })
 }
@@ -260,10 +260,10 @@ export function assertPrivateLockDir(
   currentUid: number | null
 ): void {
   if (!details.isDirectory() || details.isSymbolicLink()) {
-    throw new Error(`unsafe SkillCLI lock directory: ${lockDir}`)
+    throw new Error(`unsafe skicli lock directory: ${lockDir}`)
   }
   if (currentUid !== null && details.uid !== currentUid) {
-    throw new Error(`SkillCLI lock directory is owned by another user: ${lockDir}`)
+    throw new Error(`skicli lock directory is owned by another user: ${lockDir}`)
   }
 }
 
@@ -286,6 +286,6 @@ function targetBusyError(rootDir: string, slug: string): CliError {
   return new CliError(`install target is busy: ${join(rootDir, slug)}`, EXIT.filesystem, {
     reason: 'TARGET_BUSY',
     path: join(rootDir, slug),
-    next: 'wait for the other SkillCLI process to finish and retry'
+    next: 'wait for the other skicli process to finish and retry'
   })
 }

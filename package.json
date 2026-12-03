@@ -22,7 +22,7 @@
   "type": "module",
   "packageManager": "bun@1.3.13",
   "bin": {
-    "skillcli": "dist/index.js"
+    "skicli": "dist/index.js"
   },
   "files": [
     "dist",

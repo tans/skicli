@@ -78,14 +78,14 @@ describe('skill target lifecycle lock', () => {
 
     const fileRoot = join(parent, 'file')
     await writeFile(fileRoot, 'keep')
-    await expect(ensurePrivateLockDir(fileRoot)).rejects.toThrow('unsafe SkillCLI lock directory')
+    await expect(ensurePrivateLockDir(fileRoot)).rejects.toThrow('unsafe skicli lock directory')
     expect(await Bun.file(fileRoot).text()).toBe('keep')
 
     const symlinkTarget = join(parent, 'symlink-target')
     const symlinkRoot = join(parent, 'symlink')
     await mkdir(symlinkTarget)
     await symlink(symlinkTarget, symlinkRoot, 'dir')
-    await expect(ensurePrivateLockDir(symlinkRoot)).rejects.toThrow('unsafe SkillCLI lock directory')
+    await expect(ensurePrivateLockDir(symlinkRoot)).rejects.toThrow('unsafe skicli lock directory')
     expect((await lstat(symlinkRoot)).isSymbolicLink()).toBe(true)
 
     expect(() => assertPrivateLockDir('/foreign', {

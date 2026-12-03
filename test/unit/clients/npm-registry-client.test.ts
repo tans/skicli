@@ -109,7 +109,7 @@ describe('NpmRegistryClient', () => {
   })
 
   test('rejects registry responses without a version', async () => {
-    const failingFetch = (async () => Response.json({ name: 'skillcli' })) as unknown as typeof fetch
+    const failingFetch = (async () => Response.json({ name: 'skicli' })) as unknown as typeof fetch
     const client = new NpmRegistryClient(failingFetch, 10_000, {
       npm_config_registry: 'https://registry.example.test'
     })

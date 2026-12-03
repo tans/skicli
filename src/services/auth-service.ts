@@ -78,7 +78,7 @@ export class AuthService {
       }
     }
 
-    throw new CliError('device authorization expired', EXIT.auth, { registry, next: 'run `skillcli login` again' })
+    throw new CliError('device authorization expired', EXIT.auth, { registry, next: 'run `skicli login` again' })
   }
 
   async logout(registry: string): Promise<void> {

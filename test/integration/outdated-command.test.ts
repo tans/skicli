@@ -218,7 +218,7 @@ describe('outdated command', () => {
   test('appears in help', async () => {
     const help = await runCli(['help', 'outdated'])
     expect(help.exitCode).toBe(0)
-    expect(help.stdout).toContain('skillcli outdated')
+    expect(help.stdout).toContain('skicli outdated')
   })
 
   test('does not silently hide a GitHub update because its hash sorts backwards', async () => {

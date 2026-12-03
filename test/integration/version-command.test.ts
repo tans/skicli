@@ -10,7 +10,7 @@ describe('version command', () => {
   test('prints human readable version', async () => {
     const result = await runCli(['version'])
     expect(result.exitCode).toBe(0)
-    expect(result.stdout).toContain('SkillCLI')
+    expect(result.stdout).toContain('skicli')
     expect(result.stdout).toContain(CLI_VERSION)
     expect(result.stderr).toBe('')
   })
@@ -61,7 +61,7 @@ describe('version command', () => {
       ])
 
       expect(exitCode).toBe(0)
-      expect(stdout).toContain('SkillCLI')
+      expect(stdout).toContain('skicli')
       expect(stdout).toContain(CLI_VERSION)
       expect(stderr).toBe('')
     }

@@ -206,10 +206,10 @@ async function inspectRegistry(registry: string, token: string | undefined, sour
         code: !token ? 'NO_CREDENTIAL' : status === 401 ? 'CREDENTIAL_REJECTED' : 'ACCESS_DENIED',
         message: !token ? 'No credential could be supplied; anonymous usability was not tested.'
           : status === 401 ? 'The selected credential was rejected; stored credentials were left unchanged.' : 'Identity access was denied; this does not prove the credential has expired.',
-        ...(token ? { exitCode: EXIT.auth } : {}), next: source === 'argument' ? 'Retry skillcli whoami --registry <registry> without --token; replace <registry> with the selected URL.'
-          : source === 'environment' ? 'Remove SKILLCLI_TOKEN from the environment, then run skillcli whoami --registry <registry>; replace <registry> with the selected URL.'
-            : source === 'stored' ? 'Run skillcli logout --registry <registry>, then skillcli login --registry <registry>; replace <registry> with the selected URL.'
-              : 'Run skillcli login --registry <registry> when you want to sign in; replace <registry> with the selected URL.' })
+        ...(token ? { exitCode: EXIT.auth } : {}), next: source === 'argument' ? 'Retry skicli whoami --registry <registry> without --token; replace <registry> with the selected URL.'
+          : source === 'environment' ? 'Remove SKILLCLI_TOKEN from the environment, then run skicli whoami --registry <registry>; replace <registry> with the selected URL.'
+            : source === 'stored' ? 'Run skicli logout --registry <registry>, then skicli login --registry <registry>; replace <registry> with the selected URL.'
+              : 'Run skicli login --registry <registry> when you want to sign in; replace <registry> with the selected URL.' })
     } else {
       checks.push({ id: 'connectivity', status: 'fail', code: status >= 300 && status < 400 ? 'REDIRECT_REFUSED' : status >= 200 && status < 300 ? 'INVALID_RESPONSE' : 'HTTP_FAILURE',
         message: status >= 200 && status < 300 ? 'The registry did not return a valid CLI identity response.' : `The identity endpoint returned HTTP ${status}; redirects were not followed.`,

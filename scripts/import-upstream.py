@@ -25,7 +25,7 @@ pkg.update(name="skicli", version="0.1.0",
            homepage="https://skillhub.minapp.xin",
            repository={"type":"git","url":"git+https://github.com/tans/skicli.git"},
            bugs={"url":"https://github.com/tans/skicli/issues"},
-           bin={"skillcli":"./dist/index.js"})
+           bin={"skicli":"dist/index.js"})
 # Preserve upstream authorship and license.
 pkg["contributors"] = ["tans"]
 (root / "package.json").write_text(json.dumps(pkg, indent=2) + "\n")
@@ -33,7 +33,7 @@ for path in [*root.glob("src/**/*"), *root.glob("test/**/*"), root / ".env.examp
     if not path.is_file() or path.suffix not in (".ts", ".js", ".json", ".example", ".lock"):
         continue
     s = path.read_text()
-    s = s.replace("@astron-team/skillhub", "skillcli")
+    s = s.replace("@astron-team/skillhub", "skicli")
     s = s.replace("https://skill.xfyun.cn", "https://skillhub.minapp.xin")
     s = s.replace("SKILLHUB_", "SKILLCLI_")
     # Keep the common target lock and server protocol identifiers unchanged.
@@ -46,11 +46,12 @@ for path in [*root.glob("src/**/*"), *root.glob("test/**/*"), root / ".env.examp
     s = "".join(lines)
     # CLI user-facing names only; do not rename the SkillHubClient class,
     # HTTP API routes, source='skillhub', or shared lock identifiers.
-    s = re.sub(r"\bskillhub (?=(?:help|login|logout|whoami|search|install|list|remove|upgrade|outdated|update|publish|sync|suite|repository|doctor|version|<command>)\b)", "skillcli ", s)
-    s = s.replace("cac('skillhub')", "cac('skillcli')")
-    s = s.replace('for "skillhub"', 'for "skillcli"')
-    s = s.replace("SkillHub CLI", "SkillCLI")
-    s = s.replace("Updated skillhub ", "Updated skillcli ")
+    s = re.sub(r"\bskillhub (?=(?:help|login|logout|whoami|search|install|list|remove|upgrade|outdated|update|publish|sync|suite|repository|doctor|version|<command>)\b)", "skicli ", s)
+    s = s.replace("cac('skillhub')", "cac('skicli')")
+    s = s.replace('for "skillhub"', 'for "skicli"')
+    s = s.replace("SkillHub CLI", "skicli")
+    s = s.replace("skillhub --version", "skicli --version").replace("skillhub -v", "skicli -v")
+    s = s.replace("Updated skillhub ", "Updated skicli ")
     if path.name == "bun.lock":
         s = s.replace('"name": "skillhub"', '"name": "skicli"')
     if path == root / "src/generated/pkg-info.ts":

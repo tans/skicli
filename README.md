@@ -1,21 +1,21 @@
-# SkillCLI
+# skicli
 
 Independent Agent Skills CLI for [skillhub.minapp.xin](https://skillhub.minapp.xin).
 
 ## Status
 
-The initial independent CLI is derived from [tans/skillhub](https://github.com/tans/skillhub/tree/596f0a704fff018c27f5c149915ab7c26d23c8d9/cli) and is isolated under the SkillCLI command and state paths.
+The initial independent CLI is derived from [tans/skillhub](https://github.com/tans/skillhub/tree/596f0a704fff018c27f5c149915ab7c26d23c8d9/cli) and is isolated under the `skicli` command and state paths.
 
 ## Intended usage after publication
 
 ```sh
 npm install -g skicli
-skillcli login
-skillcli search pdf
-skillcli install pdf --agent codex
-skillcli list
-skillcli outdated
-skillcli upgrade pdf
+skicli login
+skicli search pdf
+skicli install pdf --agent codex
+skicli list
+skicli outdated
+skicli upgrade pdf
 ```
 
 The original commands are preserved initially: `update` updates the CLI; `upgrade` updates installed skills. `sync` remains the upstream namespace workspace synchronization command, not an enterprise assignment service.
@@ -39,7 +39,7 @@ Confirm the npm name with `npm view skicli`, log in as tans, and publish the fir
 
 ## Isolation contract
 
-- Command: skillcli; npm package: skicli; default registry: https://skillhub.minapp.xin.
+- Command: skicli; npm package: skicli; default registry: https://skillhub.minapp.xin.
 - State: ~/.skillcli; environment: SKILLCLI_*; installation metadata: .skillcli/metadata.json.
 - Preserve the existing SkillHub server REST contract, source identity, and .skillhub/examples.json package convention.
 - Keep cross-client target locks shared. Never overwrite an unmanaged or foreign installation.

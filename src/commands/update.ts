@@ -56,7 +56,7 @@ export async function updateCommand(
     return printResult(
       json
         ? { ok: true, updated: true, from: result.currentVersion, to: result.latestVersion }
-        : `Updated skillcli ${result.currentVersion} -> ${result.latestVersion}`,
+        : `Updated skicli ${result.currentVersion} -> ${result.latestVersion}`,
       json
     )
   }

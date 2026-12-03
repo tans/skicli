@@ -164,7 +164,7 @@ async function resolveSyncContext(options: SyncCommonOptions): Promise<{
   const registry = resolveRegistry(options, process.env, await configStore.read())
   const token = resolveToken(options, process.env, await credentialsStore.getToken(registry))
   if (!token) {
-    throw new CliError('authentication required for namespace sync', EXIT.auth, { next: 'run `skillcli login`' })
+    throw new CliError('authentication required for namespace sync', EXIT.auth, { next: 'run `skicli login`' })
   }
   const rootDir = resolve(options.dir ?? join(process.cwd(), '.agents', 'skills'))
   return { client: new SkillHubClient(registry, token), registry, token, namespace, rootDir }

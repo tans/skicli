@@ -13,7 +13,7 @@ describe('help command', () => {
   test('prints detailed help for install', async () => {
     const result = await runCli(['help', 'install'])
     expect(result.exitCode).toBe(0)
-    expect(result.stdout).toContain('Usage: skillcli install <coordinate>')
+    expect(result.stdout).toContain('Usage: skicli install <coordinate>')
     expect(result.stdout).toContain('--agent <profile>')
     expect(result.stdout).toContain('--version <v>')
     expect(result.stdout).toContain('--registry <url>')
@@ -25,9 +25,9 @@ describe('help command', () => {
   test('prints namespaced local remove contract in command help', async () => {
     const result = await runCli(['help', 'remove'])
     expect(result.exitCode).toBe(0)
-    expect(result.stdout).toContain('Usage: skillcli remove <coordinate>')
-    expect(result.stdout).toContain('skillcli remove team/my-skill')
-    expect(result.stdout).toContain('skillcli remove my-skill --namespace team')
+    expect(result.stdout).toContain('Usage: skicli remove <coordinate>')
+    expect(result.stdout).toContain('skicli remove team/my-skill')
+    expect(result.stdout).toContain('skicli remove my-skill --namespace team')
     expect(result.stdout).toContain('--registry <url>')
   })
 
@@ -41,8 +41,8 @@ describe('help command', () => {
   test('prints search help with optional query', async () => {
     const result = await runCli(['help', 'search'])
     expect(result.exitCode).toBe(0)
-    expect(result.stdout).toContain('Usage: skillcli search [query]')
-    expect(result.stdout).toContain('skillcli search')
+    expect(result.stdout).toContain('Usage: skicli search [query]')
+    expect(result.stdout).toContain('skicli search')
   })
 
   test('states that Suite commands require a compatible registry', async () => {
@@ -59,7 +59,7 @@ describe('help command', () => {
     const topic = await runCli(['help', 'repository', '--json'])
     expect(topic.exitCode).toBe(0)
     expect(JSON.parse(topic.stdout).summary).toContain('on compatible registries')
-    expect(JSON.parse(topic.stdout).examples).toContain('skillcli repository check 123456 --json')
+    expect(JSON.parse(topic.stdout).examples).toContain('skicli repository check 123456 --json')
     const root = await runCli(['--help'])
     expect(root.exitCode).toBe(0)
     expect(root.stdout).toContain('GitHub repository skills on compatible registries')
@@ -70,7 +70,7 @@ describe('help command', () => {
     const upgrade = await runCli(['help', 'upgrade'])
     expect(upgrade.exitCode).toBe(0)
     expect(upgrade.stdout).toContain('Upgrade explicitly selected installed skills')
-    expect(upgrade.stdout).toContain('skillcli upgrade <coordinate...>')
+    expect(upgrade.stdout).toContain('skicli upgrade <coordinate...>')
     expect(upgrade.stdout).toContain('--check')
     expect(upgrade.stdout).toContain('--force')
 
@@ -90,7 +90,7 @@ describe('help command', () => {
     expect(publish.stdout).toContain('--registry <url>')
   })
 
-  // P1: bare `skillcli help` (no topic) prints the directory of all commands
+  // P1: bare `skicli help` (no topic) prints the directory of all commands
   test('bare help lists all commands in human format', async () => {
     const result = await runCli(['help'])
     expect(result.exitCode).toBe(0)
