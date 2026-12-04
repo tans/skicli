@@ -185,7 +185,7 @@ describe('sync command', () => {
       expect(JSON.parse(result.stdout)).toMatchObject({ ok: true, check: true })
       expect(JSON.parse(result.stdout).entries).toHaveLength(2)
       expect(await Bun.file(join(skillsDir, 'first', 'SKILL.md')).exists()).toBe(false)
-      expect(await Bun.file(join(skillsDir, '.skillcli', 'namespace-sync.json')).exists()).toBe(false)
+      expect(await Bun.file(join(skillsDir, '.skicli', 'namespace-sync.json')).exists()).toBe(false)
     } finally {
       registry.stop()
     }
@@ -213,7 +213,7 @@ describe('sync command', () => {
       expect(await Bun.file(join(skillsDir, 'first')).exists()).toBe(false)
       expect(await Bun.file(join(skillsDir, 'second', 'SKILL.md')).exists()).toBe(true)
       const workspaceState = JSON.parse(
-        await readFile(join(skillsDir, '.skillcli', 'namespace-sync.json'), 'utf8')
+        await readFile(join(skillsDir, '.skicli', 'namespace-sync.json'), 'utf8')
       )
       expect(Object.keys(workspaceState.skills)).toEqual(['second'])
     } finally {
@@ -313,11 +313,11 @@ describe('sync command', () => {
 
       expect(pulled.exitCode).toBe(0)
       expect(JSON.parse(pulled.stdout).actions).toHaveLength(2)
-      const metadata = JSON.parse(await readFile(join(skillsDir, 'first', '.skillcli', 'metadata.json'), 'utf8'))
+      const metadata = JSON.parse(await readFile(join(skillsDir, 'first', '.skicli', 'metadata.json'), 'utf8'))
       expect(metadata).toMatchObject({
         source: 'skillhub', namespace: 'team-a', slug: 'first', fingerprint: first.fingerprint
       })
-      expect(await readFile(join(skillsDir, '.skillcli', 'namespace-sync.json'), 'utf8')).toContain('team-a')
+      expect(await readFile(join(skillsDir, '.skicli', 'namespace-sync.json'), 'utf8')).toContain('team-a')
 
       const secondPull = await runCli([
         'sync', 'pull', '--namespace', 'team-a', '--skill', 'first', '--skill', 'second', '--dir', skillsDir,
@@ -705,9 +705,9 @@ describe('sync command', () => {
     const env = await createTempHome()
     const skillsDir = join(env.cwd, 'team-skills')
     const skillDir = join(skillsDir, 'demo')
-    await mkdir(join(skillDir, '.skillcli'), { recursive: true })
+    await mkdir(join(skillDir, '.skicli'), { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '---\nname: demo\ndescription: Demo\nversion: 1.0.0\n---\n')
-    await writeFile(join(skillDir, '.skillcli', 'metadata.json'), '{"must":"not be uploaded"}')
+    await writeFile(join(skillDir, '.skicli', 'metadata.json'), '{"must":"not be uploaded"}')
     await mkdir(join(skillDir, '.skillhub'), { recursive: true })
     await writeFile(join(skillDir, '.skillhub', 'examples.json'), '{invalid authored content}')
     const registry = await startFakeRegistry({ token: 'token', publishStatus: 'UPLOADED' })
@@ -727,7 +727,7 @@ describe('sync command', () => {
       expect(registry.received.publish?.visibility).toBe('NAMESPACE_ONLY')
       expect(registry.received.publish?.rejectExistingVersion).toBe(true)
       expect(registry.received.publish?.archiveEntries).toContain('.skillhub/examples.json')
-      expect(registry.received.publish?.archiveEntries).not.toContain('.skillcli/metadata.json')
+      expect(registry.received.publish?.archiveEntries).not.toContain('.skicli/metadata.json')
       expect(registry.received.review).toMatchObject({
         namespace: 'team-a', slug: 'demo', version: '1.0.0', targetVisibility: 'NAMESPACE_ONLY'
       })
@@ -875,7 +875,7 @@ describe('sync command', () => {
 test.each([true, false])('sync push keeps malformed examples and reports nonblocking warnings (dryRun=%s)', async dryRun => {
   const env = await createTempHome()
   const directory = await makeLocalSkill(env.cwd)
-  await mkdir(join(directory, '.skillcli'), { recursive: true })
+  await mkdir(join(directory, '.skicli'), { recursive: true })
   await mkdir(join(directory, '.skillhub'), { recursive: true })
   await writeFile(join(directory, '.skillhub/examples.json'), '{invalid but publishable}')
   const registry = await startFakeRegistry({ token: 'token' })

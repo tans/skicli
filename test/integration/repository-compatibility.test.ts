@@ -28,7 +28,7 @@ async function fixture(response: () => Response) {
   cleanup.push(() => { server.stop(true) })
   const registry = server.url.origin
   const target = join(env.cwd, 'skills')
-  const state = join(env.home, '.skillcli')
+  const state = join(env.home, '.skicli')
   await mkdir(target, { recursive: true })
   await mkdir(state, { recursive: true })
   const credentialPath = join(state, 'credentials.json')
@@ -134,7 +134,7 @@ test('ordinary skill install, outdated and upgrade keep working on a registry wi
   expect((await f.run(['whoami'])).exitCode).toBe(0)
   expect((await f.run(['search', 'ordinary'])).exitCode).toBe(0)
   expect((await f.run(['install', '@global/ordinary-skill', '--dir', f.target])).exitCode).toBe(0)
-  const inventory = join(f.env.home, '.skillcli', 'inventory.json')
+  const inventory = join(f.env.home, '.skicli', 'inventory.json')
   const before = await readFile(inventory, 'utf8')
   f.skill.version = '1.1.0'
   f.skill.versionId = 2
