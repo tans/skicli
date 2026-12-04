@@ -116,6 +116,15 @@ export const commands = {
     usage: 'skicli doctor [--json] | skicli doctor --health [--offline] [--registry <url>] [--token <token>] [--json]',
     examples: ['skicli doctor', 'skicli doctor --json', 'skicli doctor --health', 'skicli doctor --health --offline --json']
   },
+  eval: {
+    summary: 'Prepare, run or compare local Skill evaluations',
+    usage: 'skicli eval <init|run|compare> --suite <file> --model <name> --out <file> [options]',
+    examples: [
+      'skicli eval init --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --out promptfooconfig.json',
+      'skicli eval run --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --repeat 3 --trusted --out report.json',
+      'skicli eval compare --suite suite.json --results results.json --model MODEL --repeat 3 --out report.json'
+    ]
+  },
   publish: {
     summary: 'Publish a local skill package',
     usage: 'skicli publish <path> [--namespace <slug>] [--visibility <public|namespace-only|private>] [--dry-run] [--registry <url>] [--token <token>] [--json]',
