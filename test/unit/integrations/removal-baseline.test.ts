@@ -11,14 +11,14 @@ test('removal inspects one exact target without binding unrelated targets in its
   try {
     const target = { scope: 'project' as const, root: join(root, 'project/skills') }
     const path = join(target.root, 'writer')
-    await mkdir(join(path, '.skillcli'), { recursive: true })
+    await mkdir(join(path, '.skicli'), { recursive: true })
     await writeFile(join(path, 'SKILL.md'), 'original')
     const snapshot = await snapshotSkillDirectory(path)
     const selected = { registry: 'https://registry.example', namespace: 'demo', slug: 'writer', version: '1.0.0' }
     const entry = { version: selected.version, fingerprint: snapshot.fingerprint, agent: 'dsh', rootDir: target.root, installDir: path, installedAt: '2026-10-14T00:00:00Z' }
     const item: InventoryItem = { registry: selected.registry, namespace: selected.namespace, slug: selected.slug,
       targets: [entry, { ...entry, agent: 'other-agent', rootDir: join(root, 'other'), installDir: join(root, 'other/writer') }] }
-    await writeFile(join(path, '.skillcli/metadata.json'), JSON.stringify({ ...selected, ...snapshot, agent: 'dsh', installedAt: entry.installedAt }))
+    await writeFile(join(path, '.skicli/metadata.json'), JSON.stringify({ ...selected, ...snapshot, agent: 'dsh', installedAt: entry.installedAt }))
     let inventory: Inventory = { items: [structuredClone(item)] }
     const store = { read: async () => structuredClone(inventory) }
     const check = () => inspectRemovalBaseline(store, selected, target)
