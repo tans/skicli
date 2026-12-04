@@ -36,7 +36,7 @@ async function fixture(boundary: string, disabled: boolean, conflict = false, em
   })))!
   await writeFile(join(home, 'reset-input.json'), JSON.stringify({ operationId: operation.operationId, ownerId: 'owner', snapshot, paths: ['resource.txt'] }), { mode: 0o600 })
   return { home, root, path, disabled, conflict, emptyConflict, boundary, selected, runtime, operationId: operation.operationId,
-    metadata: await readFile(join(path, '.skillcli', 'metadata.json')), inventory: await readFile(inventory.path), inventoryPath: inventory.path, server }
+    metadata: await readFile(join(path, '.skicli', 'metadata.json')), inventory: await readFile(inventory.path), inventoryPath: inventory.path, server }
 }
 async function exited<T>(value: Promise<T>, milliseconds = 10000): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -105,14 +105,14 @@ test('real killed file-reset writers recover five boundaries in enabled and disa
       const committed = ['committed', 'cleanup'].includes(f.boundary)
       if (f.conflict) {
         await mkdir(f.path, { recursive: true })
-        if (f.emptyConflict) await mkdir(join(`${f.path}.skillcli-backup-${f.operationId}`, 'unexpected-empty'))
+        if (f.emptyConflict) await mkdir(join(`${f.path}.skicli-backup-${f.operationId}`, 'unexpected-empty'))
         else await writeFile(join(f.path, 'external.txt'), 'New file created after the process was killed')
       }
       const result = await recoverInNewProcess(f.home, f.operationId)
       if (f.conflict) {
         expect(result.error, `${f.boundary}: ${JSON.stringify(result)}`).toBeDefined()
         expect(result.pending.map(record => record.operationId)).toContain(f.operationId)
-        if (f.emptyConflict) expect(await readdir(`${f.path}.skillcli-backup-${f.operationId}`)).toContain('unexpected-empty')
+        if (f.emptyConflict) expect(await readdir(`${f.path}.skicli-backup-${f.operationId}`)).toContain('unexpected-empty')
         else expect(await readFile(join(f.path, 'external.txt'), 'utf8')).toBe('New file created after the process was killed')
       } else {
         expect(result.error, `${f.boundary}: ${JSON.stringify(result)}`).toBeUndefined()
@@ -121,7 +121,7 @@ test('real killed file-reset writers recover five boundaries in enabled and disa
         expect(await readFile(join(f.path, 'resource.txt'), 'utf8')).toBe(committed ? 'original resource' : 'local resource customization')
         expect(await readFile(join(f.path, 'untouched.txt'), 'utf8')).toBe('local unselected customization')
         expect(await readFile(join(f.path, f.disabled ? 'SKILL.md.disabled' : 'SKILL.md'), 'utf8')).toBe('# Installed version\n')
-        expect(await readFile(join(f.path, '.skillcli', 'metadata.json'))).toEqual(f.metadata)
+        expect(await readFile(join(f.path, '.skicli', 'metadata.json'))).toEqual(f.metadata)
         expect(await readFile(f.inventoryPath)).toEqual(f.inventory)
         expect(await readdir(f.root)).toEqual(['writer'])
         expect(await readdir(join(f.path, 'original-empty'))).toEqual(['nested'])
@@ -150,10 +150,10 @@ for (const mode of ['new-file', 'metadata-change', 'hardlink', 'symlink', 'overs
       await f.runtime.executeFileReset({ operationId: f.operationId, ownerId: 'owner', snapshot, paths: ['resource.txt'], authorize: async (_paths, phase) => {
         if (phase === 'cleanup') throw Error('Retain a committed backup for the recovery guard assertion')
       } })
-      const backup = `${f.path}.skillcli-backup-${f.operationId}`
+      const backup = `${f.path}.skicli-backup-${f.operationId}`
       await unlink(join(backup, 'resource.txt'))
       if (mode === 'new-file') await writeFile(join(backup, 'foreign.txt'), 'keep foreign bytes')
-      if (mode === 'metadata-change') await writeFile(join(backup, '.skillcli', 'metadata.json'), '{}')
+      if (mode === 'metadata-change') await writeFile(join(backup, '.skicli', 'metadata.json'), '{}')
       if (mode === 'hardlink' || mode === 'symlink') {
         await unlink(join(backup, 'untouched.txt'))
         if (mode === 'hardlink') await link(join(f.path, 'untouched.txt'), join(backup, 'untouched.txt'))

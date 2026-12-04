@@ -128,7 +128,7 @@ for (const stage of ['before-download', 'after-staging'] as const) {
           if (drift === 'version') item.targets[0]!.version = '1.0.1'
           if (drift === 'fingerprint') item.targets[0]!.fingerprint = 'sha256:' + 'f'.repeat(64)
           if (drift === 'metadata') {
-            const path = join(f.roots[1]!.root, 'writer/.skillcli/metadata.json')
+            const path = join(f.roots[1]!.root, 'writer/.skicli/metadata.json')
             const metadata = JSON.parse(await readFile(path, 'utf8'))
             metadata.version = '1.0.1'
             await writeFile(path, JSON.stringify(metadata))
@@ -154,7 +154,7 @@ for (const stage of ['before-download', 'after-staging'] as const) {
           expect(await readFile(join(target.root, 'writer/SKILL.md'), 'utf8')).toBe('# Version 1.0.0')
         }
         if (drift === 'metadata') {
-          expect(JSON.parse(await readFile(join(f.roots[1]!.root, 'writer/.skillcli/metadata.json'), 'utf8')).version).toBe('1.0.1')
+          expect(JSON.parse(await readFile(join(f.roots[1]!.root, 'writer/.skicli/metadata.json'), 'utf8')).version).toBe('1.0.1')
         }
         expect(await f.runtime.getOperation(f.request.operationId, 'session')).toMatchObject({ phase: 'failed', recovery: 'not-needed' })
         expect(await f.runtime.listPending()).toEqual([])
