@@ -28,12 +28,12 @@ describe('skill fingerprint', () => {
   test('ignores SkillHub metadata and reports changed files', async () => {
     const env = await createTempHome()
     const skillDir = join(env.cwd, 'demo')
-    await mkdir(join(skillDir, '.skillcli'), { recursive: true })
+    await mkdir(join(skillDir, '.skicli'), { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '# one\n')
-    await writeFile(join(skillDir, '.skillcli', 'metadata.json'), '{"ignored":true}')
+    await writeFile(join(skillDir, '.skicli', 'metadata.json'), '{"ignored":true}')
 
     const baseline = await snapshotSkillDirectory(skillDir)
-    await writeFile(join(skillDir, '.skillcli', 'metadata.json'), '{"ignored":false}')
+    await writeFile(join(skillDir, '.skicli', 'metadata.json'), '{"ignored":false}')
     expect((await snapshotSkillDirectory(skillDir)).fingerprint).toBe(baseline.fingerprint)
 
     await writeFile(join(skillDir, 'SKILL.md'), '# two\n')

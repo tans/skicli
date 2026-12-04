@@ -27,13 +27,13 @@ describe('bounded registry diagnosis', () => {
     expect(JSON.stringify(result)).not.toContain(token)
   })
   test.each([401, 403])('HTTP %i does not delete credentials or expose raw server output', async status => {
-    const home = await fixture(); await mkdir(join(home, '.skillcli'))
+    const home = await fixture(); await mkdir(join(home, '.skicli'))
     const bytes = JSON.stringify({ tokens: { [registry]: token, 'https://other.example.com': 'sk_other_fixture' } })
-    await writeFile(join(home, '.skillcli/credentials.json'), bytes)
+    await writeFile(join(home, '.skicli/credentials.json'), bytes)
     const result = await runHealth({ registry }, { home, env: {}, fetch: async () => Response.json({ msg: token, requestId: token }, { status }) })
     expect(result.exitCode).toBe(2)
     expect(result.checks.find(x => x.id === 'identity')?.code).toBe(status === 401 ? 'CREDENTIAL_REJECTED' : 'ACCESS_DENIED')
-    expect(await readFile(join(home, '.skillcli/credentials.json'), 'utf8')).toBe(bytes)
+    expect(await readFile(join(home, '.skicli/credentials.json'), 'utf8')).toBe(bytes)
     expect(JSON.stringify(result)).not.toContain(token)
     expect(result.checks.find(x => x.id === 'identity')?.next).toContain('logout --registry')
   })
@@ -48,8 +48,8 @@ describe('bounded registry diagnosis', () => {
     const home = await fixture()
     const selected = 'https://registry.example.com/$(uname)'
     if (source === 'stored') {
-      await mkdir(join(home, '.skillcli'))
-      await writeFile(join(home, '.skillcli/credentials.json'), JSON.stringify({ tokens: { [selected]: token } }))
+      await mkdir(join(home, '.skicli'))
+      await writeFile(join(home, '.skicli/credentials.json'), JSON.stringify({ tokens: { [selected]: token } }))
     }
     const result = await runHealth({ registry: selected, ...(source === 'argument' ? { token } : {}) }, {
       home, env: source === 'environment' ? { SKICLI_TOKEN: token } : {}, fetch: async () => new Response(null, { status: 401 })

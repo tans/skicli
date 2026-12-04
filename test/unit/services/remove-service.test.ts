@@ -182,7 +182,7 @@ describe('removeLocalSkill', () => {
     const home = await mkdtemp(join(tmpdir(), 'skillhub-remove-traversal-'))
 
     const store = new InventoryStore(home)
-    await mkdir(join(home, '.skillcli'), { recursive: true })
+    await mkdir(join(home, '.skicli'), { recursive: true })
     await writeFile(store.path, JSON.stringify({
       schemaVersion: 2, records: [
         {
