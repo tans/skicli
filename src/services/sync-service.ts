@@ -381,7 +381,7 @@ export async function discoverSkillDirectories(rootDir: string): Promise<string[
   const entries = await readdir(rootDir, { withFileTypes: true })
   const paths: string[] = []
   for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name === '.skicli') continue
+    if (!entry.isDirectory() || ['.skicli', '.skillcli', '.skillhub'].includes(entry.name)) continue
     const path = join(rootDir, entry.name)
     if (await pathExists(join(path, 'SKILL.md'))) paths.push(path)
   }
@@ -411,7 +411,7 @@ async function scanManagedSkills(
   if (!(await pathExists(rootDir))) return managed
   const entries = await readdir(rootDir, { withFileTypes: true })
   for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name === '.skicli') continue
+    if (!entry.isDirectory() || ['.skicli', '.skillcli', '.skillhub'].includes(entry.name)) continue
     const metadataPath = join(rootDir, entry.name, '.skicli', 'metadata.json')
     if (!(await pathExists(metadataPath))) continue
     try {

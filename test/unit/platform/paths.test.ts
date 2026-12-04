@@ -6,6 +6,11 @@ import { join } from 'node:path'
 import { applyCredentialPermissions, userStateDir } from '../../../src/platform/paths'
 
 describe('userStateDir', () => {
+  test('uses the new .skicli directory on POSIX and Windows paths', () => {
+    expect(userStateDir('/home/user')).toBe('/home/user/.skicli')
+    expect(userStateDir('C:\\Users\\user')).toBe('C:/Users/user/.skicli')
+  })
+
   test('throws when home is empty string', () => {
     expect(() => userStateDir('')).toThrow('Cannot resolve user home directory')
   })

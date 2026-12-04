@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { mkdtemp } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ConfigStore } from '../../../src/stores/config-store'
@@ -9,6 +9,21 @@ function makeTempHome() {
 }
 
 describe('ConfigStore', () => {
+  test('does not read or overwrite legacy or upstream state', async () => {
+    const home = await makeTempHome()
+    for (const dir of ['.skillcli', '.skillhub']) {
+      await mkdir(join(home, dir))
+      await writeFile(join(home, dir, 'config.json'), '{"registry":"https://old.example.com"}')
+    }
+    const store = new ConfigStore(home)
+    expect(await store.read()).toEqual({})
+    await store.setRegistry('https://new.example.com')
+    expect(JSON.parse(await readFile(join(home, '.skicli', 'config.json'), 'utf8'))).toEqual({ registry: 'https://new.example.com' })
+    for (const dir of ['.skillcli', '.skillhub']) {
+      expect(JSON.parse(await readFile(join(home, dir, 'config.json'), 'utf8'))).toEqual({ registry: 'https://old.example.com' })
+    }
+  })
+
   test('read() returns empty object when file missing', async () => {
     const home = await makeTempHome()
     const store = new ConfigStore(home)
