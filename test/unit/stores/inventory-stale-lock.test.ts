@@ -20,7 +20,7 @@ async function until(check: () => Promise<boolean>): Promise<void> {
 
 test('a delayed stale-lock observer cannot delete a replacement inventory owner', async () => {
   const home = await mkdtemp(join(tmpdir(), 'skillhub-inventory-stale-race-'))
-  const lockPath = join(home, '.skillcli/inventory.json.lock')
+  const lockPath = join(home, '.skicli/inventory.json.lock')
   await mkdir(lockPath, { recursive: true })
   const stale = new Date(Date.now() - 60000)
   await utimes(lockPath, stale, stale)
@@ -58,7 +58,7 @@ test('a delayed stale-lock observer cannot delete a replacement inventory owner'
     expect(await Promise.all(processes.map(child => child.exited))).toEqual([0, 0])
     expect(secondObservedFresh).toBe(true)
     expect(secondEnteredEarly).toBe(false)
-    const inventory = JSON.parse(await readFile(join(home, '.skillcli/inventory.json'), 'utf8')) as { records: { slug: string }[] }
+    const inventory = JSON.parse(await readFile(join(home, '.skicli/inventory.json'), 'utf8')) as { records: { slug: string }[] }
     expect(inventory.records.map(item => item.slug).sort()).toEqual(['first', 'second'])
     expect(await exists(lockPath)).toBe(false)
     expect(await readdir(`${lockPath}.acquire`)).toEqual([])

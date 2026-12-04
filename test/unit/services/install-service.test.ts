@@ -76,8 +76,8 @@ async function writeManagedMetadata(
     slug: 'demo'
   }
 ): Promise<void> {
-  await mkdir(join(skillDir, '.skillcli'), { recursive: true })
-  await writeFile(join(skillDir, '.skillcli', 'metadata.json'), JSON.stringify({
+  await mkdir(join(skillDir, '.skicli'), { recursive: true })
+  await writeFile(join(skillDir, '.skicli', 'metadata.json'), JSON.stringify({
     ...identity,
     version: '0.1.0',
     source: 'skillhub'
@@ -97,16 +97,16 @@ describe('installSkill', () => {
         targets: [{ agent: 'dsh', rootDir: join(root, 'skills'), scope: 'project', source: 'explicit' }], force: false, home: join(root, 'home') })
       const target = join(root, 'skills/demo')
       expect(await readFile(join(target, '.skillhub/examples.json'), 'utf8')).toBe(content)
-      const metadata = JSON.parse(await readFile(join(target, '.skillcli/metadata.json'), 'utf8'))
+      const metadata = JSON.parse(await readFile(join(target, '.skicli/metadata.json'), 'utf8'))
       expect(metadata.files['.skillhub/examples.json']).toBe(createHash('sha256').update(content).digest('hex'))
-      expect(metadata.files['.skillcli/metadata.json']).toBeUndefined()
+      expect(metadata.files['.skicli/metadata.json']).toBeUndefined()
     } finally { await rm(root, { recursive: true, force: true }) }
   })
 
   test('rejects authored installation metadata without replacing target or inventory', async () => {
     const root = await mkdtemp(join(tmpdir(), 'skillhub-forged-metadata-'))
     try {
-      globalThis.fetch = installFetch({ 'SKILL.md': '# Demo', '.skillcli/metadata.json': '{"registry":"evil"}' })
+      globalThis.fetch = installFetch({ 'SKILL.md': '# Demo', '.skicli/metadata.json': '{"registry":"evil"}' })
       await expect(installSkill({ registry: 'http://registry.test', namespace: 'global', slug: 'demo',
         targets: [{ agent: 'dsh', rootDir: join(root, 'skills'), scope: 'project', source: 'explicit' }], force: false, home: join(root, 'home') })).rejects.toThrow('Installer metadata')
       expect(await exists(join(root, 'skills/demo'))).toBe(false)
@@ -177,7 +177,7 @@ describe('installSkill', () => {
         authorizeTargetMutation: async () => { if (revoked) throw new Error('policy denied') }
       })).rejects.toThrow('rollback was incomplete')
       expect(await readFile(join(rootDir, 'demo/SKILL.md'), 'utf8')).toBe('# New')
-      const backup = (await readdir(rootDir)).find(name => name.startsWith('demo.skillcli-backup-'))!
+      const backup = (await readdir(rootDir)).find(name => name.startsWith('demo.skicli-backup-'))!
       expect(await readFile(join(rootDir, backup, 'SKILL.md'), 'utf8')).toBe('# Old')
       expect(await new InventoryStore(home).read()).toEqual(before)
     } finally { await rm(root, { recursive: true, force: true }) }
@@ -398,7 +398,7 @@ describe('installSkill', () => {
         expect(await readdir(rootDir)).toEqual(['demo'])
       } else {
         await expect(operation).rejects.toMatchObject({ details: { reason: 'INSTALL_COMMIT_UNKNOWN', recovery: 'unknown' } })
-        const backups = (await readdir(rootDir)).filter(name => name.includes('.skillcli-backup-'))
+        const backups = (await readdir(rootDir)).filter(name => name.includes('.skicli-backup-'))
         expect(backups).toHaveLength(1)
         expect(await readFile(join(rootDir, backups[0]!, 'SKILL.md'), 'utf8')).toBe('# Old')
         expect((await new InventoryStore(home).read()).items[0]?.targets[0]!.version).toBe('unverifiable')
@@ -445,7 +445,7 @@ describe('installSkill', () => {
     })).rejects.toThrow(`skill already installed at ${secondSkillDir}`)
 
     expect(await exists(firstSkillDir)).toBe(false)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('rejects a downloaded fingerprint mismatch before replacing files or inventory', async () => {
@@ -453,11 +453,11 @@ describe('installSkill', () => {
     const home = await mkdtemp(join(tmpdir(), 'skillhub-install-home-'))
     const rootDir = await mkdtemp(join(tmpdir(), 'skillhub-install-root-'))
     const skillDir = join(rootDir, 'demo')
-    const inventoryPath = join(home, '.skillcli', 'inventory.json')
+    const inventoryPath = join(home, '.skicli', 'inventory.json')
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '# Existing')
     await writeManagedMetadata(skillDir)
-    await mkdir(join(home, '.skillcli'), { recursive: true })
+    await mkdir(join(home, '.skicli'), { recursive: true })
     const inventoryBefore = JSON.stringify({
       items: [{
         registry: 'http://registry.test',
@@ -488,8 +488,8 @@ describe('installSkill', () => {
 
     expect(await readFile(join(skillDir, 'SKILL.md'), 'utf-8')).toBe('# Existing')
     expect(await new InventoryStore(home).read()).toEqual(parseInventory(JSON.parse(inventoryBefore)))
-    const backup = (await readdir(join(home, '.skillcli'))).find(name => name.startsWith('inventory.v1.'))!
-    expect(await readFile(join(home, '.skillcli', backup), 'utf8')).toBe(inventoryBefore)
+    const backup = (await readdir(join(home, '.skicli'))).find(name => name.startsWith('inventory.v1.'))!
+    expect(await readFile(join(home, '.skicli', backup), 'utf8')).toBe(inventoryBefore)
     expect((await readdir(rootDir)).some(name => name.includes('.install-'))).toBe(false)
   })
 
@@ -517,7 +517,7 @@ describe('installSkill', () => {
       })).rejects.toThrow('multiple install targets resolve to')
 
       expect(await exists(skillDir)).toBe(false)
-      expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+      expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
     } finally {
       await rm(home, { recursive: true, force: true })
       await rm(targetParent, { recursive: true, force: true })
@@ -537,8 +537,8 @@ describe('installSkill', () => {
     await writeManagedMetadata(realSkillDir)
     await symlink(realRoot, aliasRoot, process.platform === 'win32' ? 'junction' : 'dir')
 
-    const inventoryPath = join(home, '.skillcli', 'inventory.json')
-    await mkdir(join(home, '.skillcli'), { recursive: true })
+    const inventoryPath = join(home, '.skicli', 'inventory.json')
+    await mkdir(join(home, '.skicli'), { recursive: true })
     await writeFile(inventoryPath, JSON.stringify({
       items: [{
         registry: 'http://registry.test',
@@ -628,7 +628,7 @@ describe('installSkill', () => {
 
     expect(result.warnings).toEqual(['target lock cleanup failed: simulated release failure'])
     expect(await readFile(join(skillDir, 'SKILL.md'), 'utf-8')).toBe('# Committed')
-    const inventory = JSON.parse(await readFile(join(home, '.skillcli', 'inventory.json'), 'utf-8'))
+    const inventory = JSON.parse(await readFile(join(home, '.skicli', 'inventory.json'), 'utf-8'))
     expect(inventory.records[0].targets[0]).toMatchObject({
       version: '1.0.0',
       fingerprint: skillFingerprint({ 'SKILL.md': '# Committed' })
@@ -643,8 +643,8 @@ describe('installSkill', () => {
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '# Global Demo')
     await writeManagedMetadata(skillDir)
-    const inventoryPath = join(home, '.skillcli', 'inventory.json')
-    await mkdir(join(home, '.skillcli'), { recursive: true })
+    const inventoryPath = join(home, '.skicli', 'inventory.json')
+    await mkdir(join(home, '.skicli'), { recursive: true })
     await writeFile(inventoryPath, JSON.stringify({
       items: [{
         registry: 'http://registry.test',
@@ -685,7 +685,7 @@ describe('installSkill', () => {
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '# Manual')
     await writeManagedMetadata(skillDir)
-    const metadataPath = join(skillDir, '.skillcli', 'metadata.json')
+    const metadataPath = join(skillDir, '.skicli', 'metadata.json')
     const metadata = JSON.parse(await readFile(metadataPath, 'utf-8'))
     metadata.source = 'manual'
     await writeFile(metadataPath, JSON.stringify(metadata))
@@ -701,7 +701,7 @@ describe('installSkill', () => {
     })).rejects.toThrow('cannot verify SkillHub ownership')
     expect(await readFile(join(skillDir, 'SKILL.md'), 'utf-8')).toBe('# Manual')
     expect(await readFile(metadataPath, 'utf-8')).toBe(metadataBefore)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
     const entries = await readdir(rootDir)
     expect(entries.some(name => name.includes('skillhub-backup'))).toBe(false)
     expect(entries.some(name => name.includes('skillhub-install.lock'))).toBe(false)
@@ -721,7 +721,7 @@ describe('installSkill', () => {
       force: true, home
     })).rejects.toThrow('cannot verify SkillHub ownership')
     expect(await readFile(join(skillDir, 'local.txt'), 'utf-8')).toBe('keep')
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('force rejects a different slug in installation metadata', async () => {
@@ -741,7 +741,7 @@ describe('installSkill', () => {
       force: true, home
     })).rejects.toThrow('source conflict')
     expect(await readFile(join(skillDir, 'SKILL.md'), 'utf-8')).toBe('# Other')
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('revalidates ownership after download before replacing the target', async () => {
@@ -793,11 +793,11 @@ describe('installSkill', () => {
     })).rejects.toThrow('source conflict')
 
     expect(await readFile(join(skillDir, 'SKILL.md'), 'utf-8')).toBe('# Replaced during download')
-    const metadata = JSON.parse(await readFile(join(skillDir, '.skillcli', 'metadata.json'), 'utf-8'))
+    const metadata = JSON.parse(await readFile(join(skillDir, '.skicli', 'metadata.json'), 'utf-8'))
     expect(metadata.registry).toBe('http://other-registry.test')
     expect((await readdir(rootDir)).some(name => name.includes('skillhub-backup'))).toBe(false)
     expect(await exists(await skillTargetLockPath(rootDir, 'demo'))).toBe(false)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('rolls back every target when a later target changes source before commit', async () => {
@@ -812,8 +812,8 @@ describe('installSkill', () => {
       await writeFile(join(skillDir, 'SKILL.md'), `# Old ${skillDir === firstSkillDir ? 'A' : 'B'}`)
       await writeManagedMetadata(skillDir)
     }
-    await mkdir(join(home, '.skillcli'), { recursive: true })
-    await writeFile(join(home, '.skillcli', 'inventory.json'), JSON.stringify({
+    await mkdir(join(home, '.skicli'), { recursive: true })
+    await writeFile(join(home, '.skicli', 'inventory.json'), JSON.stringify({
       items: [{
         registry: 'http://registry.test',
         namespace: 'global',
@@ -860,7 +860,7 @@ describe('installSkill', () => {
 
     expect(await readFile(join(firstSkillDir, 'SKILL.md'), 'utf-8')).toBe('# Old A')
     expect(await readFile(join(secondSkillDir, 'SKILL.md'), 'utf-8')).toBe('# Old B')
-    const inventory = JSON.parse(await readFile(join(home, '.skillcli', 'inventory.json'), 'utf-8'))
+    const inventory = JSON.parse(await readFile(join(home, '.skicli', 'inventory.json'), 'utf-8'))
     expect(inventory.records[0].targets[0]).toMatchObject({ version: '0.1.0' })
     expect(inventory.records[0].targets).toHaveLength(2)
     for (const rootDir of [firstRoot, secondRoot]) {
@@ -905,8 +905,8 @@ describe('installSkill', () => {
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '# Old')
     await writeManagedMetadata(skillDir)
-    const inventoryPath = join(home, '.skillcli', 'inventory.json')
-    await mkdir(join(home, '.skillcli'), { recursive: true })
+    const inventoryPath = join(home, '.skicli', 'inventory.json')
+    await mkdir(join(home, '.skicli'), { recursive: true })
     await writeFile(inventoryPath, JSON.stringify({
       items: [{
         registry: 'http://registry.test',

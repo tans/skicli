@@ -18,7 +18,7 @@ export class SyncWorkspaceStore {
   readonly path: string
 
   constructor(rootDir: string) {
-    this.path = join(rootDir, '.skillcli', 'namespace-sync.json')
+    this.path = join(rootDir, '.skicli', 'namespace-sync.json')
   }
 
   async read(): Promise<NamespaceSyncState | null> {

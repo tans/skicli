@@ -41,7 +41,7 @@ for path in [*root.glob("src/**/*"), *root.glob("test/**/*"), root / ".env.examp
     lines = []
     for line in s.splitlines(keepends=True):
         if "examples.json" not in line and path.name != "skill-examples.ts":
-            line = line.replace(".skillhub", ".skillcli")
+            line = line.replace(".skillhub", ".skicli")
         lines.append(line)
     s = "".join(lines)
     # CLI user-facing names only; do not rename the SkillHubClient class,
@@ -61,14 +61,14 @@ for path in [*root.glob("src/**/*"), *root.glob("test/**/*"), root / ".env.examp
 # Keep examples package semantics and disallow both installers' metadata on download.
 p = root / "src/platform/archive.ts"
 s = p.read_text()
-needle = "if (rejectInternalMetadata && ((!directory && destination === '.skillcli')"
+needle = "if (rejectInternalMetadata && ((!directory && destination === '.skicli')"
 if needle not in s:
     raise SystemExit("Archive contract changed; inspect before import")
-s = s.replace(needle, "if (rejectInternalMetadata && ((!directory && destination === '.skillhub') || destination === '.skillhub/metadata.json' || destination.startsWith('.skillhub/metadata.json/'))) {\n      throw new Error('Foreign installer metadata cannot be supplied by a skill package')\n    }\n    " + needle)
+s = s.replace(needle, "if (rejectInternalMetadata && ((!directory && destination === '.skillhub') || destination === '.skillhub/metadata.json' || destination.startsWith('.skillhub/metadata.json/'))) {\n      throw new Error('Foreign installer metadata cannot be supplied by a skill package')\n    }\n    if (rejectInternalMetadata && ((!directory && destination === '.skillcli') || destination === '.skillcli/metadata.json' || destination.startsWith('.skillcli/metadata.json/'))) {\n      throw new Error('Legacy installer metadata cannot be supplied by a skill package')\n    }\n    " + needle)
 p.write_text(s)
 # Do not leak foreign installation metadata when publishing.
 for p in (root / "src/commands/publish.ts", root / "src/services/sync-service.ts"):
-    s = p.read_text().replace("relativePath.toLowerCase() === '.skillcli/metadata.json'", "['.skillcli/metadata.json', '.skillhub/metadata.json'].includes(relativePath.toLowerCase())")
+    s = p.read_text().replace("relativePath.toLowerCase() === '.skicli/metadata.json'", "['.skicli/metadata.json', '.skillcli/metadata.json', '.skillhub/metadata.json'].includes(relativePath.toLowerCase())")
     p.write_text(s)
 
 # Preserve upstream documentation as reference, without replacing current instructions.

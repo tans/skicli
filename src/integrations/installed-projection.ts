@@ -102,7 +102,7 @@ export async function readInstalledProjectionRecords(records: readonly unknown[]
           const installationState = await readInstallationState(path)
           if (!installationState) { projected.state = 'unreadable'; issue('target-unreadable'); continue }
           projected.installationState = installationState
-          for (const [file, kind] of [[join(path, '.skillcli'), 'directory'], [join(path, '.skillcli/metadata.json'), 'file'], [join(path, installationState === 'disabled' ? 'SKILL.md.disabled' : 'SKILL.md'), 'file']] as const) {
+          for (const [file, kind] of [[join(path, '.skicli'), 'directory'], [join(path, '.skicli/metadata.json'), 'file'], [join(path, installationState === 'disabled' ? 'SKILL.md.disabled' : 'SKILL.md'), 'file']] as const) {
             const stat = await lstat(file)
             if (kind === 'directory' ? !stat.isDirectory() : !stat.isFile()) throw new Error('Unexpected local file type')
           }

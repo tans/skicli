@@ -4,7 +4,7 @@ export function userStateDir(home = process.env.HOME || process.env.USERPROFILE 
   if (!home) {
     throw new Error('Cannot resolve user home directory')
   }
-  return `${home.replace(/\\/g, '/')}/.skillcli`
+  return `${home.replace(/\\/g, '/')}/.skicli`
 }
 
 export function joinPath(...parts: string[]): string {

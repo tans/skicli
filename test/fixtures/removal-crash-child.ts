@@ -47,12 +47,12 @@ if (mode === 'recover') {
   for (const scope of ['selected', 'retained']) {
     const rootDir = join(root, scope, 'skills')
     const installDir = join(rootDir, identity.slug)
-    await mkdir(join(installDir, '.skillcli'), { recursive: true })
+    await mkdir(join(installDir, '.skicli'), { recursive: true })
     await writeFile(join(installDir, 'SKILL.md'), content)
     const snapshot = await snapshotSkillDirectory(installDir)
     const target = { installationState: 'enabled' as const, version: identity.version, fingerprint: snapshot.fingerprint, agent: 'dsh', rootDir, installDir, installedAt: '2026-10-14' }
     targets.push(target)
-    await writeFile(join(installDir, '.skillcli/metadata.json'), JSON.stringify({ ...identity, ...snapshot,
+    await writeFile(join(installDir, '.skicli/metadata.json'), JSON.stringify({ ...identity, ...snapshot,
       agent: 'dsh', installedAt: target.installedAt }))
   }
   const inventory = new InventoryStore(join(root, 'home'))
@@ -68,7 +68,7 @@ if (mode === 'recover') {
     context: { sourceIdentity: identity.registry, sourceLabel: 'Registry', sourceRevision: 'fixture', hostLabel: 'Host', initiatedFrom: 'plaza' } })))!
   await writeFile(join(root, 'fixture.json'), JSON.stringify({ operationId: accepted.operationId, ownerId: 'session',
     path: selected.installDir, retainedPath: targets[1]!.installDir, before, content,
-    quarantine: mode === 'stale' ? null : join(root, 'selected/.skillcli-trash', accepted.operationId) }))
+    quarantine: mode === 'stale' ? null : join(root, 'selected/.skicli-trash', accepted.operationId) }))
   await runtime.executeRemoval({ operationId: accepted.operationId, ownerId: 'session', baseline, authorize: async () => {} })
 }
 throw new Error('Removal crash boundary was not reached')

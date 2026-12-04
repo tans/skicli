@@ -26,17 +26,17 @@ afterEach(() => {
 })
 
 async function seedCredentials(home: string, registryUrl: string, token: string): Promise<void> {
-  await mkdir(join(home, '.skillcli'), { recursive: true })
+  await mkdir(join(home, '.skicli'), { recursive: true })
   await writeFile(
-    join(home, '.skillcli', 'credentials.json'),
+    join(home, '.skicli', 'credentials.json'),
     JSON.stringify({ tokens: { [registryUrl]: token } })
   )
 }
 
 async function seedConfig(home: string, registryUrl: string): Promise<void> {
-  await mkdir(join(home, '.skillcli'), { recursive: true })
+  await mkdir(join(home, '.skicli'), { recursive: true })
   await writeFile(
-    join(home, '.skillcli', 'config.json'),
+    join(home, '.skicli', 'config.json'),
     JSON.stringify({ registry: registryUrl })
   )
 }

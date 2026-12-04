@@ -20,7 +20,7 @@ test.each(['uninstall', 'remove-stale-record'] as const)('durable %s journal enf
     const item = { registry: 'https://registry.example', namespace: 'demo', slug: 'writer',
       targets: [{ version: '1.0.0', fingerprint: 'fp', agent: 'dsh', rootDir: join(root, 'skills'), installDir: path, installedAt: '2026-10-14' }] }
     const intent = { inventoryItem: item, target: { root: join(root, 'skills'), path, scope: 'project' as const },
-      quarantine: kind === 'uninstall' ? join(root, '.skillcli-trash', record.operationId) : null,
+      quarantine: kind === 'uninstall' ? join(root, '.skicli-trash', record.operationId) : null,
       files: kind === 'uninstall' ? { 'SKILL.md': 'hash' } : null }
     const append = async (event: RemovalEvent) => {
       record = await store.recordRemoval(record.operationId, record.ownerId, record.revision, event)

@@ -52,11 +52,11 @@ test('pins mixed published versions in one plan without resolving latest or writ
   expect(result.stderr).toBe('')
   expect(JSON.parse(result.stdout).summary).toEqual({ installed: 2, skipped: 0, failed: 0 })
   for (const member of f.plan.members) {
-    const metadata = JSON.parse(await readFile(join(f.target, member.slug, '.skillcli', 'metadata.json'), 'utf8'))
+    const metadata = JSON.parse(await readFile(join(f.target, member.slug, '.skicli', 'metadata.json'), 'utf8'))
     expect(metadata).toMatchObject({ namespace: 'github', slug: member.slug, version: member.version, versionId: member.versionId, fingerprint: member.fingerprint, sourceRepositoryId: '42' })
   }
   expect(f.requests).toEqual(['/api/cli/v1/github-repositories/42/install-plan', ...f.plan.members.map(member => member.downloadUrl)])
-  const inventory = JSON.parse(await readFile(join(f.env.home, '.skillcli', 'inventory.json'), 'utf8'))
+  const inventory = JSON.parse(await readFile(join(f.env.home, '.skicli', 'inventory.json'), 'utf8'))
   expect(inventory.records).toHaveLength(2)
   expect(inventory.repositories).toBeUndefined()
   expect(inventory.suites ?? []).toHaveLength(0)
@@ -94,7 +94,7 @@ test('duplicate or empty plans fail before any download or filesystem writes', a
     expect(result.exitCode).toBe(6)
     expect(result.stdout).toBe('')
     expect(f.requests).toHaveLength(1)
-    expect(await Bun.file(join(f.env.home, '.skillcli', 'inventory.json')).exists()).toBe(false)
+    expect(await Bun.file(join(f.env.home, '.skicli', 'inventory.json')).exists()).toBe(false)
   }
 })
 
@@ -131,7 +131,7 @@ test('mixed ASCII, Chinese and emoji members all install with exact encoded path
 })
 
 test('Unicode support does not permit path traversal or separator slugs', async () => {
-  for (const slug of ['../escape', 'a/b', 'a\\b', '.skillcli']) {
+  for (const slug of ['../escape', 'a/b', 'a\\b', '.skicli']) {
     const f = await fixture()
     f.plan.members[0]!.slug = slug
     f.plan.members[0]!.downloadUrl = `/api/cli/v1/skills/github/${encodeURIComponent(slug)}/versions/1.0.0/download`

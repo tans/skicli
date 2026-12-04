@@ -13,13 +13,13 @@ test('upgrade baseline includes both approved targets and blocks selected drift,
     const item: InventoryItem = { registry: 'https://registry.example', namespace: 'demo', slug: 'writer',
       targets: roots.map(entry => ({ version: '1.0.0', agent: 'dsh', rootDir: entry.root, installDir: join(entry.root, 'writer'), installedAt: '2026-10-14T00:00:00Z' })) }
     for (const target of item.targets) {
-      await mkdir(join(target.installDir, '.skillcli'), { recursive: true })
+      await mkdir(join(target.installDir, '.skicli'), { recursive: true })
       await writeFile(join(target.installDir, 'SKILL.md'), 'original')
       await mkdir(join(target.installDir, '.skillhub'), { recursive: true })
       await writeFile(join(target.installDir, '.skillhub/examples.json'), '{invalid but fingerprinted}')
       const snapshot = await snapshotSkillDirectory(target.installDir)
       target.fingerprint = snapshot.fingerprint
-      await writeFile(join(target.installDir, '.skillcli/metadata.json'), JSON.stringify({ ...item, version: target.version, ...snapshot,
+      await writeFile(join(target.installDir, '.skicli/metadata.json'), JSON.stringify({ ...item, version: target.version, ...snapshot,
         agent: 'dsh', installedAt: target.installedAt }))
     }
     let inventory: Inventory = { items: [structuredClone(item)] }
@@ -55,7 +55,7 @@ test('upgrade baseline includes both approved targets and blocks selected drift,
     await writeFile(join(item.targets[0]!.installDir, 'SKILL.md'), 'edited')
     expect(await check()).toEqual({ status: 'blocked', reason: 'local-changes' })
     await writeFile(join(item.targets[0]!.installDir, 'SKILL.md'), 'original')
-    const metadataPath = join(item.targets[0]!.installDir, '.skillcli/metadata.json')
+    const metadataPath = join(item.targets[0]!.installDir, '.skicli/metadata.json')
     const snapshot = await snapshotSkillDirectory(item.targets[0]!.installDir)
     const metadata = { ...item, version: item.targets[0]!.version, ...snapshot, agent: 'dsh', installedAt: item.targets[0]!.installedAt }
     await writeFile(metadataPath, JSON.stringify({ ...metadata, files: undefined }))

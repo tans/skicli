@@ -14,7 +14,7 @@ async function fixture() {
   const home = await realpath(await mkdtemp(join(tmpdir(), 'skillhub-toggle-')))
   const root = join(home, 'skills')
   const path = join(root, 'writer')
-  await mkdir(join(path, '.skillcli'), { recursive: true })
+  await mkdir(join(path, '.skicli'), { recursive: true })
   await writeFile(join(path, 'SKILL.md'), '# Original\n')
   await writeFile(join(path, 'resource.txt'), 'keep bytes')
   const selected = { registry: 'https://registry.example', namespace: 'demo', slug: 'writer', version: '1.0.0' }
@@ -22,7 +22,7 @@ async function fixture() {
   const target = { agent: 'dsh', rootDir: root, installDir: path, installedAt: '2026-10-27', version: selected.version, fingerprint: snapshot.fingerprint }
   const inventory = new InventoryStore(home)
   await inventory.writeAtomic({ items: [{ registry: selected.registry, namespace: selected.namespace, slug: selected.slug, targets: [target] }] })
-  await writeFile(join(path, '.skillcli/metadata.json'), JSON.stringify({ ...selected, ...snapshot, agent: 'dsh', installedAt: target.installedAt }))
+  await writeFile(join(path, '.skicli/metadata.json'), JSON.stringify({ ...selected, ...snapshot, agent: 'dsh', installedAt: target.installedAt }))
   const stateDirectory = join(home, 'operations')
   const runtime = await openNativeRuntime({ inventoryHome: home, stateDirectory })
   return { home, path, selected, inventory, runtime, stateDirectory, target: { root, scope: 'user' as const } }
@@ -31,7 +31,7 @@ async function fixture() {
 test('offline toggles rename only entry, preserve bytes, reject stale plans, and uninstall disabled', async () => {
   const f = await fixture()
   try {
-    const metadata = await readFile(join(f.path, '.skillcli/metadata.json'))
+    const metadata = await readFile(join(f.path, '.skicli/metadata.json'))
     for (const desired of ['disabled', 'enabled', 'disabled'] as const) {
       const baseline = await f.runtime.inspectToggle(f.selected, f.target, desired)
       if (baseline.status !== 'ready') throw new Error(JSON.stringify(baseline))
@@ -47,7 +47,7 @@ test('offline toggles rename only entry, preserve bytes, reject stale plans, and
       expect(disk.records[0].targets[0]).not.toHaveProperty('installationState')
       expect((await f.runtime.getOperation(operation!.operationId, 'owner'))?.files).toBe(desired)
       expect(await readFile(join(f.path, desired === 'disabled' ? 'SKILL.md.disabled' : 'SKILL.md'), 'utf8')).toBe('# Original\n')
-      expect(await readFile(join(f.path, '.skillcli/metadata.json'))).toEqual(metadata)
+      expect(await readFile(join(f.path, '.skicli/metadata.json'))).toEqual(metadata)
       expect(await readFile(join(f.path, 'resource.txt'), 'utf8')).toBe('keep bytes')
       expect((await f.runtime.listInstalled(f.selected.registry, [f.target])).items[0]?.installationState).toBe(desired)
       expect((await f.runtime.inspectToggle(f.selected, f.target, desired)).status).toBe('unchanged')
@@ -307,9 +307,9 @@ test('recovery never overwrites a legitimate replacement after an interrupted en
     await writeFile(join(f.path, 'SKILL.md'), '# Legitimate replacement\n')
     const snapshot = await snapshotSkillDirectory(f.path)
     const target = { ...baseline.inventoryItem.targets[0]!, version: '2.0.0', installedAt: '2026-10-29', fingerprint: snapshot.fingerprint, installationState: 'enabled' as const }
-    await writeFile(join(f.path, '.skillcli/metadata.json'), JSON.stringify({ ...f.selected, version: target.version, ...snapshot, agent: 'dsh', installedAt: target.installedAt }))
+    await writeFile(join(f.path, '.skicli/metadata.json'), JSON.stringify({ ...f.selected, version: target.version, ...snapshot, agent: 'dsh', installedAt: target.installedAt }))
     await f.inventory.writeAtomic({ items: [{ ...baseline.inventoryItem, targets: [target] }] })
-    const paths = [f.inventory.path, join(f.path, 'SKILL.md'), join(f.path, '.skillcli/metadata.json'), join(f.path, 'resource.txt')]
+    const paths = [f.inventory.path, join(f.path, 'SKILL.md'), join(f.path, '.skicli/metadata.json'), join(f.path, 'resource.txt')]
     const before = await Promise.all(paths.map(path => readFile(path)))
     const restarted = await openNativeRuntime({ inventoryHome: f.home, stateDirectory: f.stateDirectory })
     expect((await restarted.recover(accepted!.operationId, 'owner', [f.path], async () => {})).outcome).toBe('unknown')

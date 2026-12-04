@@ -5,12 +5,12 @@ import { createTempHome } from '../../helpers/temp-env'
 import { CredentialsStore } from '../../../src/stores/credentials-store'
 
 describe('CredentialsStore', () => {
-  test('stores tokens under user home .skillcli only', async () => {
+  test('stores tokens under user home .skicli only', async () => {
     const env = await createTempHome()
     const store = new CredentialsStore(env.home)
     await store.setToken('https://registry.example.com', 'sk_test')
     expect(await store.getToken('https://registry.example.com')).toBe('sk_test')
-    expect(normalize(store.path)).toBe(normalize(`${env.home}/.skillcli/credentials.json`))
+    expect(normalize(store.path)).toBe(normalize(`${env.home}/.skicli/credentials.json`))
     expect(await Bun.file(`${env.cwd}/credentials.json`).exists()).toBe(false)
   })
 
@@ -18,7 +18,7 @@ describe('CredentialsStore', () => {
     const env = await createTempHome()
     const store = new CredentialsStore(env.home)
     await Bun.write(store.path, JSON.stringify({
-      user: { token: 'third-party-token', host: 'https://api.skillcli.cn' }
+      user: { token: 'third-party-token', host: 'https://api.skicli.cn' }
     }))
 
     expect(await store.getToken('https://registry.example.com')).toBeUndefined()
@@ -28,7 +28,7 @@ describe('CredentialsStore', () => {
     const env = await createTempHome()
     const store = new CredentialsStore(env.home)
     await Bun.write(store.path, JSON.stringify({
-      user: { token: 'third-party-token', host: 'https://api.skillcli.cn' },
+      user: { token: 'third-party-token', host: 'https://api.skicli.cn' },
       futureField: { enabled: true }
     }))
 
@@ -36,7 +36,7 @@ describe('CredentialsStore', () => {
 
     const saved = JSON.parse(await readFile(store.path, 'utf-8'))
     expect(saved).toEqual({
-      user: { token: 'third-party-token', host: 'https://api.skillcli.cn' },
+      user: { token: 'third-party-token', host: 'https://api.skicli.cn' },
       futureField: { enabled: true },
       tokens: { 'https://registry.example.com': 'sk_test' }
     })
@@ -46,7 +46,7 @@ describe('CredentialsStore', () => {
     const env = await createTempHome()
     const store = new CredentialsStore(env.home)
     await Bun.write(store.path, JSON.stringify({
-      user: { token: 'third-party-token', host: 'https://api.skillcli.cn' },
+      user: { token: 'third-party-token', host: 'https://api.skicli.cn' },
       tokens: {
         'https://registry-a.example.com': 'sk_a',
         'https://registry-b.example.com': 'sk_b'
@@ -57,7 +57,7 @@ describe('CredentialsStore', () => {
 
     const saved = JSON.parse(await readFile(store.path, 'utf-8'))
     expect(saved).toEqual({
-      user: { token: 'third-party-token', host: 'https://api.skillcli.cn' },
+      user: { token: 'third-party-token', host: 'https://api.skicli.cn' },
       tokens: { 'https://registry-b.example.com': 'sk_b' }
     })
   })

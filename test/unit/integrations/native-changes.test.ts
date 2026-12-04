@@ -60,7 +60,7 @@ test.each([false, true])('reset preserves inventory metadata/version and disable
   try {
     if (disabled) await rename(join(f.path, 'SKILL.md'), join(f.path, 'SKILL.md.disabled'))
     await writeFile(join(f.path, 'resource.txt'), 'user edits'); await writeFile(join(f.path, 'extra.txt'), 'new'); await unlink(join(f.path, 'deleted.txt'))
-    const metadata = await readFile(join(f.path, '.skillcli/metadata.json')), inventory = await readFile(f.inventory.path)
+    const metadata = await readFile(join(f.path, '.skicli/metadata.json')), inventory = await readFile(f.inventory.path)
     const snapshot = await f.ready(), op = (await f.accept())!
     const result = await f.runtime.executeFileReset({ operationId: op.operationId, ownerId: 'owner', snapshot, paths: ['resource.txt'], authorize: async () => {} })
     expect(result.outcome).toBe('committed')
@@ -70,7 +70,7 @@ test.each([false, true])('reset preserves inventory metadata/version and disable
     expect((await f.runtime.executeFileReset({ operationId: op2.operationId, ownerId: 'owner', snapshot: next, paths: next.changes.map(v => v.path), authorize: async () => {} })).outcome).toBe('committed')
     expect((await f.ready()).changes).toEqual([])
     expect(await readFile(join(f.path, disabled ? 'SKILL.md.disabled' : 'SKILL.md'), 'utf8')).toBe('# Version 1.0.0')
-    expect(await readFile(join(f.path, '.skillcli/metadata.json'))).toEqual(metadata)
+    expect(await readFile(join(f.path, '.skicli/metadata.json'))).toEqual(metadata)
     expect(await readFile(f.inventory.path)).toEqual(inventory)
     expect((await f.runtime.getOperation(op.operationId, 'owner'))?.files).toBe('files-reset')
   } finally { await f.close() }
@@ -212,7 +212,7 @@ test('recovery policy yield cannot erase a newly changed reset backup', async ()
     await writeFile(join(f.path, 'resource.txt'), 'custom')
     const operation = (await f.accept())!, snapshot = await f.ready()
     await f.runtime.executeFileReset({ operationId: operation.operationId, ownerId: 'owner', snapshot, paths: ['resource.txt'], authorize: async (_paths, phase) => { if (phase === 'cleanup') throw Error('stop') } })
-    const backup = `${f.path}.skillcli-backup-${operation.operationId}`
+    const backup = `${f.path}.skicli-backup-${operation.operationId}`
     await expect(f.runtime.recover(operation.operationId, 'owner', [f.path], async () => {
       await writeFile(join(backup, 'resource.txt'), 'new content during authorization')
     })).rejects.toThrow('changed after authorization')
@@ -243,7 +243,7 @@ test('reset never adopts or removes an occupied staging directory', async () => 
     const { mkdir } = await import('node:fs/promises')
     await writeFile(join(f.path, 'resource.txt'), 'custom')
     const operation = (await f.accept())!, snapshot = await f.ready()
-    const staging = `${f.path}.skillcli-reset-stage-${operation.operationId}`
+    const staging = `${f.path}.skicli-reset-stage-${operation.operationId}`
     await mkdir(staging); await writeFile(join(staging, 'keep.txt'), 'competitor')
     expect((await f.runtime.executeFileReset({ operationId: operation.operationId, ownerId: 'owner', snapshot, paths: ['resource.txt'], authorize: async () => {} })).outcome).toBe('inventory-before')
     expect(await readFile(join(staging, 'keep.txt'), 'utf8')).toBe('competitor')
