@@ -26,31 +26,31 @@ describe('auth commands', () => {
 
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('Logged in')
-    expect(await Bun.file(`${env.home}/.skillcli/config.json`).json()).toMatchObject({ registry: registry.url })
-    expect(await Bun.file(`${env.home}/.skillcli/credentials.json`).json()).toMatchObject({ tokens: { [registry.url]: 'sk_ok' } })
+    expect(await Bun.file(`${env.home}/.skicli/config.json`).json()).toMatchObject({ registry: registry.url })
+    expect(await Bun.file(`${env.home}/.skicli/credentials.json`).json()).toMatchObject({ tokens: { [registry.url]: 'sk_ok' } })
   })
 
   test('login and logout preserve compatible third-party state', async () => {
     const env = await createTempHome()
     registry = await startFakeRegistry({ token: 'sk_ok', user: { handle: 'u1', displayName: 'User One' } })
-    const thirdPartyUser = { token: 'third-party-token', host: 'https://api.skillcli.cn' }
-    await Bun.write(`${env.home}/.skillcli/config.json`, JSON.stringify({
+    const thirdPartyUser = { token: 'third-party-token', host: 'https://api.skicli.cn' }
+    await Bun.write(`${env.home}/.skicli/config.json`, JSON.stringify({
       self_update_url: 'https://skillhub.example.com/version.json',
       auto_self_upgrade: false
     }))
-    await Bun.write(`${env.home}/.skillcli/credentials.json`, JSON.stringify({ user: thirdPartyUser }))
+    await Bun.write(`${env.home}/.skicli/credentials.json`, JSON.stringify({ user: thirdPartyUser }))
 
     const login = await runCli(['login', '--registry', registry.url, '--token', 'sk_ok'], {
       HOME: env.home,
       USERPROFILE: env.home
     })
     expect(login.exitCode).toBe(0)
-    expect(await Bun.file(`${env.home}/.skillcli/config.json`).json()).toEqual({
+    expect(await Bun.file(`${env.home}/.skicli/config.json`).json()).toEqual({
       self_update_url: 'https://skillhub.example.com/version.json',
       auto_self_upgrade: false,
       registry: registry.url
     })
-    expect(await Bun.file(`${env.home}/.skillcli/credentials.json`).json()).toEqual({
+    expect(await Bun.file(`${env.home}/.skicli/credentials.json`).json()).toEqual({
       user: thirdPartyUser,
       tokens: { [registry.url]: 'sk_ok' }
     })
@@ -60,7 +60,7 @@ describe('auth commands', () => {
       USERPROFILE: env.home
     })
     expect(logout.exitCode).toBe(0)
-    expect(await Bun.file(`${env.home}/.skillcli/credentials.json`).json()).toEqual({
+    expect(await Bun.file(`${env.home}/.skicli/credentials.json`).json()).toEqual({
       user: thirdPartyUser,
       tokens: {}
     })
@@ -97,7 +97,7 @@ describe('auth commands', () => {
     expect(result.stderr).toContain('ABCD-2345')
     expect(result.stderr).toContain('/device')
     expect(`${result.stdout}\n${result.stderr}`).not.toContain('oauth-secret')
-    expect(await Bun.file(`${env.home}/.skillcli/credentials.json`).json())
+    expect(await Bun.file(`${env.home}/.skicli/credentials.json`).json())
       .toMatchObject({ tokens: { [registry.url]: 'oauth-secret' } })
     expect(registry.received.devicePolls).toBe(2)
   })
@@ -139,7 +139,7 @@ describe('auth commands', () => {
 
     expect(result.exitCode).not.toBe(0)
 
-    const credFile = Bun.file(`${env.home}/.skillcli/credentials.json`)
+    const credFile = Bun.file(`${env.home}/.skicli/credentials.json`)
     const exists = await credFile.exists()
     if (exists) {
       const creds = await credFile.json() as { tokens?: Record<string, string> }
@@ -213,7 +213,7 @@ describe('auth commands', () => {
     })
 
     // Confirm token is present before logout
-    const before = await Bun.file(`${env.home}/.skillcli/credentials.json`).json() as { tokens: Record<string, string> }
+    const before = await Bun.file(`${env.home}/.skicli/credentials.json`).json() as { tokens: Record<string, string> }
     expect(before.tokens[registry.url]).toBe('sk_ok')
 
     await runCli(['logout', '--registry', registry.url], {
@@ -222,7 +222,7 @@ describe('auth commands', () => {
     })
 
     // Token must be absent after logout
-    const after = await Bun.file(`${env.home}/.skillcli/credentials.json`).json() as { tokens: Record<string, string> }
+    const after = await Bun.file(`${env.home}/.skicli/credentials.json`).json() as { tokens: Record<string, string> }
     expect(after.tokens[registry.url]).toBeUndefined()
   })
 
