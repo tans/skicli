@@ -225,7 +225,7 @@ describe('Suite local lifecycle', () => {
 
     expect(await exists(join(rootDir, 'alpha'))).toBe(false)
     expect(await exists(join(rootDir, 'beta'))).toBe(false)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('sends one idempotency key with the install-plan request', async () => {
@@ -394,7 +394,7 @@ describe('Suite local lifecycle', () => {
     })).rejects.toThrow('registry does not support Skill Suites')
 
     expect(await exists(join(rootDir, 'alpha'))).toBe(false)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('treats a non-JSON metadata response as an unsupported old Server', async () => {
@@ -416,7 +416,7 @@ describe('Suite local lifecycle', () => {
     })).rejects.toThrow('registry does not support Skill Suites')
 
     expect(await exists(join(rootDir, 'starter-pack'))).toBe(false)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('keeps every target untouched when the Server denies a member plan', async () => {
@@ -434,7 +434,7 @@ describe('Suite local lifecycle', () => {
     })).rejects.toThrow('access denied')
 
     expect(await readdir(rootDir)).toEqual([])
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('blocks an upgrade when the exact remote snapshot has an unavailable member', async () => {
@@ -467,7 +467,7 @@ describe('Suite local lifecycle', () => {
     const rootDir = await mkdtemp(join(tmpdir(), 'skillhub-suite-root-'))
     const { plan, downloads } = makePlan()
     const renameOperation: typeof rename = async (source, target): Promise<void> => {
-      if (String(source).includes('.skillcli-suite-stage-') && String(target) === join(rootDir, 'beta')) {
+      if (String(source).includes('.skicli-suite-stage-') && String(target) === join(rootDir, 'beta')) {
         throw new Error('injected rename failure')
       }
       await rename(source, target)
@@ -486,7 +486,7 @@ describe('Suite local lifecycle', () => {
 
     expect(await exists(join(rootDir, 'alpha'))).toBe(false)
     expect(await exists(join(rootDir, 'beta'))).toBe(false)
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('rolls back the first Agent target when the second target commit fails', async () => {
@@ -495,7 +495,7 @@ describe('Suite local lifecycle', () => {
     const claudeRoot = await mkdtemp(join(tmpdir(), 'skillhub-suite-claude-'))
     const { plan, downloads } = makePlan()
     const renameOperation: typeof rename = async (source, target): Promise<void> => {
-      if (String(source).includes('.skillcli-suite-stage-')
+      if (String(source).includes('.skicli-suite-stage-')
         && String(target) === join(claudeRoot, 'alpha')) {
         throw new Error('injected second target failure')
       }
@@ -518,7 +518,7 @@ describe('Suite local lifecycle', () => {
 
     expect(await readdir(codexRoot)).toEqual([])
     expect(await readdir(claudeRoot)).toEqual([])
-    expect(await exists(join(home, '.skillcli', 'inventory.json'))).toBe(false)
+    expect(await exists(join(home, '.skicli', 'inventory.json'))).toBe(false)
   })
 
   test('reports retained backup paths when rollback cannot restore a replaced member', async () => {
@@ -529,8 +529,8 @@ describe('Suite local lifecycle', () => {
     const alphaDir = join(rootDir, 'alpha')
     await mkdir(alphaDir, { recursive: true })
     await writeFile(join(alphaDir, 'SKILL.md'), '# Old Alpha')
-    await mkdir(join(home, '.skillcli'), { recursive: true })
-    await writeFile(join(home, '.skillcli', 'inventory.json'), JSON.stringify({
+    await mkdir(join(home, '.skicli'), { recursive: true })
+    await writeFile(join(home, '.skicli', 'inventory.json'), JSON.stringify({
       items: [{
         registry,
         namespace: 'global',
@@ -545,10 +545,10 @@ describe('Suite local lifecycle', () => {
     const renameOperation: typeof rename = async (source, target): Promise<void> => {
       const from = String(source)
       const to = String(target)
-      if (from.includes('.skillcli-suite-stage-') && to === join(rootDir, 'beta')) {
+      if (from.includes('.skicli-suite-stage-') && to === join(rootDir, 'beta')) {
         throw new Error('injected commit failure')
       }
-      if (from.includes('.skillcli-suite-backup-') && to === alphaDir) {
+      if (from.includes('.skicli-suite-backup-') && to === alphaDir) {
         throw new Error('injected restore failure')
       }
       await rename(source, target)
@@ -565,7 +565,7 @@ describe('Suite local lifecycle', () => {
       renameOperation
     })).rejects.toThrow('rollback was incomplete')
 
-    const retainedBackup = (await readdir(rootDir)).find(name => name.startsWith('alpha.skillcli-suite-backup-'))
+    const retainedBackup = (await readdir(rootDir)).find(name => name.startsWith('alpha.skicli-suite-backup-'))
     expect(retainedBackup).toBeDefined()
     expect(await readFile(join(rootDir, retainedBackup!, 'SKILL.md'), 'utf8')).toBe('# Old Alpha')
     const inventory = await new InventoryStore(home).read()
@@ -739,8 +739,8 @@ describe('Suite local lifecycle', () => {
     const skillDir = join(rootDir, 'alpha')
     await mkdir(skillDir, { recursive: true })
     await writeFile(join(skillDir, 'SKILL.md'), '# Alpha')
-    await mkdir(join(home, '.skillcli'), { recursive: true })
-    await writeFile(join(home, '.skillcli', 'inventory.json'), JSON.stringify({
+    await mkdir(join(home, '.skicli'), { recursive: true })
+    await writeFile(join(home, '.skicli', 'inventory.json'), JSON.stringify({
       items: [{
         registry,
         namespace: 'global',
