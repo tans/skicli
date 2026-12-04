@@ -256,7 +256,7 @@ export async function pullNamespace(options: {
         continue
       }
       const installDir = join(options.rootDir, entry.slug)
-      const backupDir = `${installDir}.skillcli-prune-${process.pid}-${Date.now()}`
+      const backupDir = `${installDir}.skicli-prune-${process.pid}-${Date.now()}`
       let release: (() => Promise<void>) | undefined
       try {
         release = await acquireSkillTargetLock(options.rootDir, entry.slug)
@@ -381,7 +381,7 @@ export async function discoverSkillDirectories(rootDir: string): Promise<string[
   const entries = await readdir(rootDir, { withFileTypes: true })
   const paths: string[] = []
   for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name === '.skillcli') continue
+    if (!entry.isDirectory() || entry.name === '.skicli') continue
     const path = join(rootDir, entry.name)
     if (await pathExists(join(path, 'SKILL.md'))) paths.push(path)
   }
@@ -392,7 +392,7 @@ async function prepareArchive(path: string): Promise<{ blob: Blob; fileName: str
   const pathStat = await stat(path)
   if (pathStat.isDirectory()) {
     return {
-      blob: await createZip(path, { exclude: relativePath => ['.skillcli/metadata.json', '.skillhub/metadata.json'].includes(relativePath.toLowerCase()) }),
+      blob: await createZip(path, { exclude: relativePath => ['.skicli/metadata.json', '.skillcli/metadata.json', '.skillhub/metadata.json'].includes(relativePath.toLowerCase()) }),
       fileName: `${basename(path)}.zip`
     }
   }
@@ -411,8 +411,8 @@ async function scanManagedSkills(
   if (!(await pathExists(rootDir))) return managed
   const entries = await readdir(rootDir, { withFileTypes: true })
   for (const entry of entries) {
-    if (!entry.isDirectory() || entry.name === '.skillcli') continue
-    const metadataPath = join(rootDir, entry.name, '.skillcli', 'metadata.json')
+    if (!entry.isDirectory() || entry.name === '.skicli') continue
+    const metadataPath = join(rootDir, entry.name, '.skicli', 'metadata.json')
     if (!(await pathExists(metadataPath))) continue
     try {
       const metadata = JSON.parse(await readFile(metadataPath, 'utf8')) as SkillSyncMetadata

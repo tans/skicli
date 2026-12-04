@@ -40,7 +40,7 @@ async function listSkillFiles(root: string): Promise<string[]> {
     const entries = await readdir(current, { withFileTypes: true })
     for (const entry of entries) {
       const absolute = join(current, entry.name)
-      if (relative(root, absolute).split('\\').join('/') === '.skillcli/metadata.json') continue
+      if (relative(root, absolute).split('\\').join('/') === '.skicli/metadata.json') continue
       if (entry.isDirectory()) {
         await walk(absolute)
       } else if (entry.isFile()) {

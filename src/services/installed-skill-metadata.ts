@@ -27,7 +27,7 @@ export type InstalledMetadataReadResult =
   | { status: 'valid'; metadata: InstalledSkillMetadata }
 
 export async function readInstalledSkillMetadata(skillDir: string): Promise<InstalledMetadataReadResult> {
-  const metadataPath = join(skillDir, '.skillcli', 'metadata.json')
+  const metadataPath = join(skillDir, '.skicli', 'metadata.json')
   if (!(await pathExists(metadataPath))) return { status: 'missing' }
 
   try {

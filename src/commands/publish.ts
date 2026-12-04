@@ -51,7 +51,7 @@ export async function publishCommand(path: string, options: PublishCommandOption
     }
   } else if (pathStat.isDirectory()) {
     archiveBlob = await createZip(path, {
-      exclude: relativePath => ['.skillcli/metadata.json', '.skillhub/metadata.json'].includes(relativePath.toLowerCase())
+      exclude: relativePath => ['.skicli/metadata.json', '.skillcli/metadata.json', '.skillhub/metadata.json'].includes(relativePath.toLowerCase())
     })
     archiveName = `${basename(path)}.zip`
   } else {

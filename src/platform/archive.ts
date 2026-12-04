@@ -108,6 +108,9 @@ function validateZipCentralDirectory(archive: Uint8Array, rejectInternalMetadata
       throw new Error('Foreign installer metadata cannot be supplied by a skill package')
     }
     if (rejectInternalMetadata && ((!directory && destination === '.skillcli') || destination === '.skillcli/metadata.json' || destination.startsWith('.skillcli/metadata.json/'))) {
+      throw new Error('Legacy installer metadata cannot be supplied by a skill package')
+    }
+    if (rejectInternalMetadata && ((!directory && destination === '.skicli') || destination === '.skicli/metadata.json' || destination.startsWith('.skicli/metadata.json/'))) {
       throw new Error('Installer metadata cannot be supplied by a skill package')
     }
     if (destinations.has(destination) || [...destinations].some(([path, isDirectory]) =>
