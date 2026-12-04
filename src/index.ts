@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { cac } from 'cac'
+import { evalCommand, type EvalOptions } from './commands/eval'
 import { doctorCommand } from './commands/doctor'
 import { healthCommand, type HealthCommandOptions } from './commands/health'
 import { commands, formatCommandList, helpCommand } from './commands/help'
@@ -452,6 +453,21 @@ cli
       return result.output
     }, Boolean(options.json))
   })
+
+cli
+  .command('eval <action>', 'Prepare, run or compare local Skill evaluations')
+  .option('--suite <file>', 'Suite JSON copied from SkillHub')
+  .option('--baseline <dir>', 'Isolated fixture without the skill')
+  .option('--with-skill <dir>', 'Matching fixture with the skill')
+  .option('--codex-home <dir>', 'Dedicated clean Codex home')
+  .option('--model <name>', 'Codex model identifier')
+  .option('--judge <id>', 'Explicit approved Promptfoo grading provider')
+  .option('--repeat <n>', 'Repetitions per case and arm (1-20)')
+  .option('--results <file>', 'Existing Promptfoo JSON export for compare')
+  .option('--out <file>', 'New JSON output file; never overwritten')
+  .option('--trusted', 'Confirm reviewed fixtures and approved model endpoints')
+  .option('--json', 'Output JSON')
+  .action((action: string, options: EvalOptions) => runCommand(() => evalCommand(action, options), Boolean(options.json)))
 
 cli
   .command('publish <path>', 'Publish a local skill package')
