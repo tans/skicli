@@ -5,7 +5,6 @@ import { CredentialsStore } from '../stores/credentials-store'
 import { resolveRegistry, resolveToken } from '../services/registry-service'
 import { CliError } from '../shared/errors'
 import { EXIT } from '../shared/constants'
-import { SkillHubClient } from '../clients/skillhub-client'
 import { resolveSkillName } from '../shared/skill-name-parser'
 
 const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:/+-]{0,127}$/)
@@ -78,7 +77,8 @@ export async function evalTransfer(action: 'pull' | 'upload', options: EvalTrans
     const { namespace, slug } = resolveSkillName(options.coordinate)
     const detail = z.object({ id: z.number().int().positive().safe() }).parse(
       await request('/api/v1/skills/' + encodeURIComponent(namespace) + '/' + encodeURIComponent(slug)))
-    const resolved = await new SkillHubClient(registry, token, (input, init) => fetch(input, { ...init, redirect: 'error', signal: AbortSignal.timeout(30_000) })).resolve(namespace, slug, options.version)
+    const resolved = z.object({ namespace: z.string(), slug: z.string(), version: z.string(), versionId: z.number().int().positive().safe() }).parse(
+      await request('/api/cli/v1/skills/' + encodeURIComponent(namespace) + '/' + encodeURIComponent(slug) + '/resolve?version=' + encodeURIComponent(options.version)))
     if (resolved.namespace !== namespace || resolved.slug !== slug || resolved.version !== options.version) {
       throw new CliError('Registry resolved a different skill or version', EXIT.validation)
     }
