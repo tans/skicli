@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+
+- Add opt-in background updates for explicitly subscribed skills using the native user scheduler.
 
 - Add local Codex/Promptfoo Eval configuration, paired run and report conversion commands.
 
