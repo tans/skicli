@@ -78,6 +78,11 @@ export const commands = {
       'skicli upgrade code-review --namespace team --agent codex'
     ]
   },
+  autosync: {
+    summary: 'Manage background updates for explicitly subscribed installed skills',
+    usage: 'skicli autosync enable <@namespace/skill...> [--interval <minutes>] [--registry <url>] | skicli autosync <disable|status|run> [--json]',
+    examples: ['skicli autosync enable @team/code-review --interval 15', 'skicli autosync status', 'skicli autosync run', 'skicli autosync disable']
+  },
   outdated: {
     summary: 'List installed skills with newer registry versions (read-only)',
     usage: 'skicli outdated [--namespace <slug>] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--json]',
@@ -115,6 +120,15 @@ export const commands = {
     summary: 'Maintain inventory, or run explicit read-only health diagnosis',
     usage: 'skicli doctor [--json] | skicli doctor --health [--offline] [--registry <url>] [--token <token>] [--json]',
     examples: ['skicli doctor', 'skicli doctor --json', 'skicli doctor --health', 'skicli doctor --health --offline --json']
+  },
+  eval: {
+    summary: 'Prepare, run or compare local Skill evaluations',
+    usage: 'skicli eval <init|run|compare> --suite <file> --model <name> --out <file> [options]',
+    examples: [
+      'skicli eval init --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --out promptfooconfig.json',
+      'skicli eval run --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --repeat 3 --trusted --out report.json',
+      'skicli eval compare --suite suite.json --results results.json --model MODEL --repeat 3 --out report.json'
+    ]
   },
   publish: {
     summary: 'Publish a local skill package',

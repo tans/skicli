@@ -20,6 +20,43 @@ skicli upgrade pdf
 
 The original commands are preserved initially: `update` updates the CLI; `upgrade` updates installed skills. `sync` remains the upstream namespace workspace synchronization command, not an enterprise assignment service.
 
+## Automatic skill updates (preview)
+
+Log in and install the skills you trust before subscribing. Autosync periodically upgrades only the explicitly selected installed coordinates from one registry, using the existing upgrade planner and integrity checks.
+
+```sh
+skicli autosync enable @team/code-review @team/java-guide --interval 15
+skicli autosync status
+skicli autosync run
+skicli autosync disable
+```
+
+The default interval is 15 minutes (5–1440 accepted). Re-running enable replaces the subscription list and schedule. All directly managed targets of the selected coordinate in that registry are in scope, including project installations. Review every target before enabling. A missing, modified, disabled, unverified, Suite-owned or conflicting target blocks that coordinate; other subscriptions continue. No forced overwrite, downgrade, new installation, removal, CLI self-update or automatic rollback to older releases. Individual upgrades use the existing installation transaction and its recovery checks. Only stored registry credentials are used; run login rather than relying on a shell token.
+
+Scheduling uses macOS LaunchAgents, Linux systemd user timers or Windows Task Scheduler with the current user's interactive identity. No administrator privileges or resident Node daemon required. A logged-in user session and working scheduler are required; Linux unattended operation after logout depends on system configuration. The installed Node and CLI entry paths must remain available; re-enable after moving or reinstalling them. The schedule cannot guarantee updates during sleep or offline periods. Use status to inspect the configured subscription, scheduler registration/activity probe and last completed run. Failed checks are retried on subsequent intervals. A per-user gate prevents overlapping runs; disabling may need retry if a run is active. Manual run is available even after disabling the schedule.
+
+State is stored under `~/.skicli/autosync/`, including the last completed report (no raw errors or credentials). Native scheduler registration must be verified on each supported OS before release. Agent hot reload is not guaranteed; restart affected Agent sessions if necessary. This is opt-in client subscription, not server-side enterprise policy assignment or push.
+
+## Skill evaluation (preview)
+
+The matching SkillHub Eval tab lets a maintainer define a suite for a specific skill version and copy its JSON. Save it as suite.json. Install a reviewed Promptfoo CLI and the Codex SDK/provider dependencies separately; skicli never downloads or installs them automatically.
+
+Prepare two separate disposable fixture directories with identical test materials and permissions, one without the skill, one with the exact version under .agents/skills/<slug>/SKILL.md. Use a third, dedicated clean Codex home with authorized model credentials and no other skills or project instructions. Verify that parent directories do not leak skills into the baseline. Run in an isolated container or VM with restricted network and only necessary synthetic/approved test data. The read-only Codex sandbox and privacy settings are not a network firewall.
+
+```sh
+skicli eval init --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --out promptfooconfig.json
+skicli eval run --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --repeat 3 --trusted --out report.json
+```
+
+Replace MODEL and JUDGE with approved model/provider identifiers. The init command writes a reviewable Promptfoo configuration, while run regenerates it and explicitly requires --trusted. Promptfoo sends task inputs and outputs to the selected model and judge; do not use confidential data without permission. The first implementation uses LLM rubrics, not deterministic artifact checks. Assertion failures are counted; infrastructure/grade errors and incomplete A/B matrices are rejected. Run is supported on POSIX; on Windows, or to use custom assertions, run the reviewed config with Promptfoo separately:
+
+```sh
+promptfoo eval -c promptfooconfig.json --repeat 3 --no-cache --no-share -o results.json
+skicli eval compare --suite suite.json --results results.json --model MODEL --repeat 3 --out report.json
+```
+
+Use exactly the same suite, model and two provider labels (baseline, with-skill). Compare is a self-reported import converter, not independent verification of the model, skill contents or fixture parity. Import report.json manually in the selected version's SkillHub Eval tab. Only counts and model/runner identifiers are exported by skicli; raw Promptfoo results are sensitive. No direct token upload or automatic publishing in this preview.
+
 ## Development
 
 After importing source:
@@ -40,15 +77,19 @@ Confirm the npm name with `npm view skicli`, log in as tans, and publish the fir
 ## Isolation contract
 
 - Command: skicli; npm package: skicli; default registry: https://skillhub.minapp.xin.
-- State: `~/.skicli`. Installation metadata: `.skicli/metadata.json`.
+- State: `~/.skicli`. Installation metadata in the published 0.2.0: `.skillcli/metadata.json`. This development version writes `.skicli/metadata.json` for new installs.
 - Environment: `SKICLI_REGISTRY` and `SKICLI_TOKEN` configure access to SkillHub. `SKICLI_NPM_REGISTRY` controls where the CLI checks for updates. Starting with the next release, replace the old `SKILLCLI_` prefix with `SKICLI_` in shell and CI configuration.
 - Preserve the existing SkillHub server REST contract, source identity, and .skillhub/examples.json package convention.
 - Keep cross-client target locks shared. Never overwrite an unmanaged or foreign installation.
 - Test coexistence with upstream SkillHub, including install/upgrade/remove, concurrent access, and credential isolation before release.
 
-## Upgrading from earlier versions
+### Moving state from an earlier build
 
-New state is written to `~/.skicli/` and new installations use `.skicli/metadata.json`. Previous `~/.skillcli/` and `.skillcli/metadata.json` are not automatically adopted or removed. Finish pending operations using your previous CLI version, back up your old state, and sign in again. Existing skill files stay in place; to reinstall at the same target, first inspect and safely remove the exact old managed installation using the previous CLI, preserving local edits. Never use --force to take over foreign or legacy installations. The upstream `~/.skillhub/` is not migrated.
+Finish any active CLI operations and disable autosync with the earlier CLI before moving its state. If only `~/.skillcli` exists, rename it to `~/.skicli` to keep your registry configuration, login and inventory. If both directories exist, back them up and identify which state to keep before replacing either one. Re-enable autosync with the upgraded CLI and the original subscription list to register the current executable path.
+
+### Installation metadata transition
+
+The planned metadata change leaves existing skill files and `.skillcli/metadata.json` in place. Finish pending operations with the version that created the installation. To switch an existing target, review local changes and remove that specific managed installation with its original CLI before reinstalling. Preserve upstream SkillHub installations and state.
 
 ## Attribution
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { cac } from 'cac'
+import { autosyncCommand, type AutosyncOptions } from './commands/autosync'
+import { evalCommand, type EvalOptions } from './commands/eval'
 import { doctorCommand } from './commands/doctor'
 import { healthCommand, type HealthCommandOptions } from './commands/health'
 import { commands, formatCommandList, helpCommand } from './commands/help'
@@ -345,6 +347,15 @@ cli
   })
 
 cli
+  .command('autosync <action> [...skills]', 'Manage background skill updates')
+  .option('--interval <minutes>', 'Sync interval in minutes (5-1440)')
+  .option('--registry <url>', 'Registry for subscribed skills')
+  .option('--scheduled', 'Internal scheduler invocation')
+  .option('--json', 'Output JSON')
+  .action((action: string, skills: string[], options: AutosyncOptions) =>
+    runCommand(() => autosyncCommand(action, skills ?? [], options), Boolean(options.json)))
+
+cli
   .command('outdated', 'List installed skills with newer registry versions (read-only)')
   .option('--namespace <slug>', 'Filter by namespace')
   .option('--agent <profile>', 'Filter installed targets by Agent (repeatable)')
@@ -452,6 +463,21 @@ cli
       return result.output
     }, Boolean(options.json))
   })
+
+cli
+  .command('eval <action>', 'Prepare, run or compare local Skill evaluations')
+  .option('--suite <file>', 'Suite JSON copied from SkillHub')
+  .option('--baseline <dir>', 'Isolated fixture without the skill')
+  .option('--with-skill <dir>', 'Matching fixture with the skill')
+  .option('--codex-home <dir>', 'Dedicated clean Codex home')
+  .option('--model <name>', 'Codex model identifier')
+  .option('--judge <id>', 'Explicit approved Promptfoo grading provider')
+  .option('--repeat <n>', 'Repetitions per case and arm (1-20)')
+  .option('--results <file>', 'Existing Promptfoo JSON export for compare')
+  .option('--out <file>', 'New JSON output file; never overwritten')
+  .option('--trusted', 'Confirm reviewed fixtures and approved model endpoints')
+  .option('--json', 'Output JSON')
+  .action((action: string, options: EvalOptions) => runCommand(() => evalCommand(action, options), Boolean(options.json)))
 
 cli
   .command('publish <path>', 'Publish a local skill package')
