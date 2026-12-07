@@ -16,7 +16,7 @@ export async function assertChangeTreeBudget(root: string): Promise<void> {
     } else {
       if (info.nlink !== 1 || info.size > MAX_SINGLE_FILE_BYTES) throw new Error('Change file exceeds package limit')
       bytes += info.size
-      if (relative(root, path).split('\\').join('/') !== '.skillcli/metadata.json') files++
+      if (relative(root, path).split('\\').join('/') !== '.skicli/metadata.json') files++
       if (bytes > MAX_PACKAGE_BYTES || files > MAX_ZIP_ENTRIES) throw new Error('Change tree exceeds package limit')
     }
   }

@@ -40,7 +40,7 @@ describe('cross-process concurrency on inventory.json', () => {
     })
     await runCli(['login', '--registry', registry.url, '--token', 'sk_ok'], { HOME: env.home, USERPROFILE: env.home })
 
-    const staleLockPath = join(env.home, '.skillcli', 'inventory.json.lock')
+    const staleLockPath = join(env.home, '.skicli', 'inventory.json.lock')
     await mkdir(staleLockPath)
     const staleTime = new Date(Date.now() - 60_000)
     await utimes(staleLockPath, staleTime, staleTime)
@@ -69,12 +69,12 @@ describe('cross-process concurrency on inventory.json', () => {
     expect(await Bun.file(join(dirB, 'second', 'SKILL.md')).exists()).toBe(true)
 
     const inv = JSON.parse(
-      await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')
+      await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')
     ) as { records: Array<{ slug: string }> }
     const slugs = inv.records.map(i => i.slug).sort()
     expect(slugs).toEqual(['first', 'second'])
     await expect(access(staleLockPath)).rejects.toThrow()
-    expect((await readdir(join(env.home, '.skillcli')))
+    expect((await readdir(join(env.home, '.skicli')))
       .filter(name => name.startsWith('inventory.json.') && name.endsWith('.tmp'))).toEqual([])
   })
 
@@ -105,7 +105,7 @@ describe('cross-process concurrency on inventory.json', () => {
     expect(codes).toEqual([0, 4])
 
     const inv = JSON.parse(
-      await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')
+      await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')
     ) as { records: Array<{ slug: string; targets: Array<{ installDir: string }> }> }
     const item = inv.records.find(i => i.slug === 'race')
     expect(item).toBeDefined()
@@ -122,7 +122,7 @@ describe('cross-process concurrency on inventory.json', () => {
     await runCli(['login', '--registry', registry.url, '--token', 'sk_ok'], { HOME: env.home, USERPROFILE: env.home })
 
     // Plant a stale proper-lockfile directory.
-    const skillhubDir = join(env.home, '.skillcli')
+    const skillhubDir = join(env.home, '.skicli')
     await mkdir(skillhubDir, { recursive: true })
     const lockPath = join(skillhubDir, 'inventory.json.lock')
     await mkdir(lockPath)

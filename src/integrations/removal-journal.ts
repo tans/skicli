@@ -44,7 +44,7 @@ export function applyRemovalEvent(record: OperationRecord, event: RemovalEvent):
       || targets.length !== 1 || targets[0]!.agent !== 'dsh' || targets[0]!.rootDir !== value.target.root
       || !isDeepStrictEqual(targetInstalledBy(item, targets[0]!), ['direct'])) fail()
     if (operation.kind === 'uninstall') {
-      if (value.quarantine !== join(dirname(value.target.root), '.skillcli-trash', record.operationId)
+      if (value.quarantine !== join(dirname(value.target.root), '.skicli-trash', record.operationId)
         || value.files === null || !Object.hasOwn(value.files, 'SKILL.md')) fail()
     } else if (value.quarantine !== null || value.files !== null) fail()
     return { intent: value, isolated: false }

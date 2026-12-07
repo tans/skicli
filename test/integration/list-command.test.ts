@@ -8,9 +8,9 @@ const FAKE_REGISTRY_A = 'http://registry-a.test'
 const FAKE_REGISTRY_B = 'http://registry-b.test'
 const INSTALLED_AT = '2024-01-15T10:00:00.000Z'
 
-/** Write inventory.json into the temp home's .skillcli dir. */
+/** Write inventory.json into the temp home's .skicli dir. */
 async function seedInventory(home: string, items: object[]) {
-  const skillhubDir = join(home, '.skillcli')
+  const skillhubDir = join(home, '.skicli')
   await mkdir(skillhubDir, { recursive: true })
   await writeFile(
     join(skillhubDir, 'inventory.json'),

@@ -187,7 +187,7 @@ async function installSuiteTransaction(
     for (const member of plan.members) {
       const stagingTargets = options.targets.map((target, index) => ({
         ...target,
-        rootDir: join(resolve(target.rootDir), `.skillcli-suite-stage-${stageToken}-${index}`)
+        rootDir: join(resolve(target.rootDir), `.skicli-suite-stage-${stageToken}-${index}`)
       }))
       await installSkill({
         registry: options.registry,
@@ -263,7 +263,7 @@ async function installSuiteTransaction(
           continue
         }
         if (item.replace) {
-          item.backupDir = `${item.installDir}.skillcli-suite-backup-${stageToken}`
+          item.backupDir = `${item.installDir}.skicli-suite-backup-${stageToken}`
           await renameOperation(item.installDir, item.backupDir)
         }
         await renameOperation(item.stagedDir, item.installDir)
@@ -419,7 +419,7 @@ async function removeSuiteTransaction(options: SuiteRemoveOptions): Promise<Suit
         item,
         target,
         fingerprint: member.fingerprint,
-        backupDir: `${installDir}.skillcli-suite-remove-${token}`
+        backupDir: `${installDir}.skicli-suite-remove-${token}`
       })
     }
   }
@@ -837,7 +837,7 @@ async function prepareRetiredTargets(
       retired.push({
         item,
         target,
-        backupDir: `${installDir}.skillcli-suite-retired-${token}`,
+        backupDir: `${installDir}.skicli-suite-retired-${token}`,
         fingerprint: member.fingerprint,
         moved: false
       })

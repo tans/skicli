@@ -41,7 +41,7 @@ test('local import roundtrip preserves resources, isolates shared inventory and 
     expect(new TextDecoder().decode(exported['SKILL.md'])).toBe('locally edited')
     expect(exported['asset.bin']).toEqual(files['asset.bin'])
     expect(exported['.skillhub/examples.json']).toEqual(files['.skillhub/examples.json'])
-    expect(exported['.skillcli/metadata.json']).toBeUndefined()
+    expect(exported['.skicli/metadata.json']).toBeUndefined()
     await rename(join(root,'demo/SKILL.md'),join(root,'demo/SKILL.md.disabled'))
     expect(unzipSync((await runtime.exportPackage(selection,target)).archive)['SKILL.md']).toBeDefined()
     expect(await readFile(join(root,'demo/SKILL.md.disabled'),'utf8')).toBe('locally edited')
@@ -49,7 +49,7 @@ test('local import roundtrip preserves resources, isolates shared inventory and 
 })
 
 test('preview rejects internal metadata and traversal without invoking validation', async () => {
-  for (const path of ['../escape', '.skillcli/metadata.json', '/absolute']) {
+  for (const path of ['../escape', '.skicli/metadata.json', '/absolute']) {
     let called = false
     await expect(previewPackage(zipSync({'SKILL.md':new Uint8Array([1]),[path]:new Uint8Array([2])}),async()=>{called=true;return {name:'demo'}})).rejects.toThrow()
     expect(called).toBe(false)

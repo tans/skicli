@@ -65,7 +65,7 @@ test.each(['content', 'metadata', 'symlink'] as const)('existing %s conflict nev
     await f.runtime.executeInstall(f.request)
     const path = join(f.root, 'skills/writer/SKILL.md')
     if (change === 'content') await writeFile(path, '# Local changes')
-    if (change === 'metadata') await writeFile(join(f.root, 'skills/writer/.skillcli/metadata.json'), '{}')
+    if (change === 'metadata') await writeFile(join(f.root, 'skills/writer/.skicli/metadata.json'), '{}')
     if (change === 'symlink') {
       await rm(path)
       await writeFile(join(f.root, 'outside.md'), '# Outside')
@@ -223,13 +223,13 @@ test('overlapping distinct requests settle the cleaned loser without disturbing 
     await Promise.race([secondStaged.promise, second])
     releaseFirst.resolve()
     await first
-    const before = await readFile(join(f.root, 'home/.skillcli/inventory.json'), 'utf8')
+    const before = await readFile(join(f.root, 'home/.skicli/inventory.json'), 'utf8')
     releaseSecond.resolve()
     expect(await rejected).toBe(true)
     expect(await f.runtime.getOperation(request.operationId, request.ownerId)).toMatchObject({ phase: 'failed', recovery: 'not-needed' })
     expect(await f.runtime.getOperation(f.request.operationId, f.request.ownerId)).toMatchObject({ phase: 'completed', files: 'installed' })
     expect(await readFile(join(f.root, 'skills/writer/SKILL.md'), 'utf8')).toBe(f.content)
-    expect(await readFile(join(f.root, 'home/.skillcli/inventory.json'), 'utf8')).toBe(before)
+    expect(await readFile(join(f.root, 'home/.skicli/inventory.json'), 'utf8')).toBe(before)
     expect(await f.runtime.listPending()).toEqual([])
   } finally {
     releaseFirst.resolve(); releaseSecond.resolve()
@@ -387,9 +387,9 @@ test.each(['legacy', 'fingerprint', 'versionId', 'digest', 'metadata', 'version'
       if (change === 'versionId') value.existingInstallation.versionId = 2
       if (change === 'digest') value.existingInstallation.inventoryDigest = '0'.repeat(64)
       if (['legacy', 'fingerprint', 'versionId', 'digest'].includes(change)) await writeFile(path, JSON.stringify(value))
-      if (change === 'metadata') await writeFile(join(f.request.root, 'writer/.skillcli/metadata.json'), '{}')
+      if (change === 'metadata') await writeFile(join(f.request.root, 'writer/.skicli/metadata.json'), '{}')
       if (change === 'version' || change === 'ownership') {
-        const inventoryPath = join(f.root, 'home/.skillcli/inventory.json')
+        const inventoryPath = join(f.root, 'home/.skicli/inventory.json')
         const inventory = JSON.parse(await readFile(inventoryPath, 'utf8'))
         if (change === 'version') inventory.records[0].targets[0].version = '2.0.0'
         else inventory.records[0].targets[0].installedBy = ['pack:other']

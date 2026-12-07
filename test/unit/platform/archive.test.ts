@@ -25,7 +25,7 @@ describe('archive helpers', () => {
       const examples = new TextEncoder().encode('{"schemaVersion":1,"examples":{"zh-CN":[]}}\n')
       const archive = zipSync({
         'SKILL.md': new TextEncoder().encode('# Demo'),
-        [`.skillcli${separator}`]: new Uint8Array(0),
+        [`.skicli${separator}`]: new Uint8Array(0),
         [`.skillhub${separator}examples.json`]: examples,
         [`resources${separator}`]: new Uint8Array(0),
         [`resources${separator}empty${separator}`]: new Uint8Array(0),
@@ -40,7 +40,7 @@ describe('archive helpers', () => {
         expect(await readFile(join(directory, 'SKILL.md'), 'utf-8')).toBe('# Demo')
         expect(new Uint8Array(await readFile(join(directory, '.skillhub', 'examples.json')))).toEqual(examples)
         expect(new Uint8Array(await readFile(join(directory, 'resources', 'data.bin')))).toEqual(new Uint8Array([0, 255, 42]))
-        expect((await stat(join(directory, '.skillcli'))).isDirectory()).toBe(true)
+        expect((await stat(join(directory, '.skicli'))).isDirectory()).toBe(true)
         expect((await stat(join(directory, 'resources', 'empty'))).isDirectory()).toBe(true)
       }
     } finally {
@@ -48,7 +48,7 @@ describe('archive helpers', () => {
     }
   })
 
-  test.each(['.skillcli/metadata.json', '.skillcli/./metadata.json', '.SKILLHUB/METADATA.JSON', '.skillcli\\metadata.json', '.skillcli/metadata.json/child'])('install rejects reserved metadata alias %s before writing', async path => {
+  test.each(['.skillcli/metadata.json', '.SKILLCLI/METADATA.JSON', '.skicli/metadata.json', '.SKICLI/METADATA.JSON', '.skicli/./metadata.json', '.SKILLHUB/METADATA.JSON', '.skicli\\metadata.json', '.skicli/metadata.json/child'])('install rejects reserved metadata alias %s before writing', async path => {
     const target = await mkdtemp(join(tmpdir(), 'skillhub-reserved-'))
     const archive = zipSync({ 'SKILL.md': new TextEncoder().encode('safe'), [path]: new TextEncoder().encode('untrusted') })
     await expect(extractZip(archive.buffer as ArrayBuffer, target, { rejectInternalMetadata: true })).rejects.toThrow(/(?:Foreign )?installer metadata/i)

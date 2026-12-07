@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { cac } from 'cac'
+import { autosyncCommand, type AutosyncOptions } from './commands/autosync'
 import { evalCommand, type EvalOptions } from './commands/eval'
 import { doctorCommand } from './commands/doctor'
 import { healthCommand, type HealthCommandOptions } from './commands/health'
@@ -344,6 +345,15 @@ cli
       Boolean(options.json)
     )
   })
+
+cli
+  .command('autosync <action> [...skills]', 'Manage background skill updates')
+  .option('--interval <minutes>', 'Sync interval in minutes (5-1440)')
+  .option('--registry <url>', 'Registry for subscribed skills')
+  .option('--scheduled', 'Internal scheduler invocation')
+  .option('--json', 'Output JSON')
+  .action((action: string, skills: string[], options: AutosyncOptions) =>
+    runCommand(() => autosyncCommand(action, skills ?? [], options), Boolean(options.json)))
 
 cli
   .command('outdated', 'List installed skills with newer registry versions (read-only)')

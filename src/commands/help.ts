@@ -78,6 +78,11 @@ export const commands = {
       'skicli upgrade code-review --namespace team --agent codex'
     ]
   },
+  autosync: {
+    summary: 'Manage background updates for explicitly subscribed installed skills',
+    usage: 'skicli autosync enable <@namespace/skill...> [--interval <minutes>] [--registry <url>] | skicli autosync <disable|status|run> [--json]',
+    examples: ['skicli autosync enable @team/code-review --interval 15', 'skicli autosync status', 'skicli autosync run', 'skicli autosync disable']
+  },
   outdated: {
     summary: 'List installed skills with newer registry versions (read-only)',
     usage: 'skicli outdated [--namespace <slug>] [--agent <profile>] [--dir <path>] [--registry <url>] [--token <token>] [--json]',

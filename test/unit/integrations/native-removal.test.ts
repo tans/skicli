@@ -16,7 +16,7 @@ test.each(['uninstall', 'stale', 'stale-root-file', 'local-change', 'commit-deni
     try {
       const target = { scope: 'project' as const, root: join(home, '.dsh/skills') }
       const path = join(target.root, 'writer')
-      await mkdir(join(path, '.skillcli'), { recursive: true })
+      await mkdir(join(path, '.skicli'), { recursive: true })
       await writeFile(join(path, 'SKILL.md'), '# Original')
       const snapshot = await snapshotSkillDirectory(path)
       const selected = { registry: 'https://registry.example', namespace: 'demo', slug: 'writer', version: '1.0.0' }
@@ -25,7 +25,7 @@ test.each(['uninstall', 'stale', 'stale-root-file', 'local-change', 'commit-deni
       const item = { registry: selected.registry, namespace: selected.namespace, slug: selected.slug, targets: [entry, retained] }
       const inventory = new InventoryStore(home)
       await inventory.writeAtomic({ items: [item] })
-      await writeFile(join(path, '.skillcli/metadata.json'), JSON.stringify({ ...selected, ...snapshot,
+      await writeFile(join(path, '.skicli/metadata.json'), JSON.stringify({ ...selected, ...snapshot,
         agent: 'dsh', installedAt: entry.installedAt }))
       if (scenario === 'stale' || scenario === 'stale-root-file') await rm(path, { recursive: true })
       const baseline = await inspectRemovalBaseline(inventory, selected, target)
@@ -36,7 +36,7 @@ test.each(['uninstall', 'stale', 'stale-root-file', 'local-change', 'commit-deni
         namespace: selected.namespace, slug: selected.slug, version: selected.version, targetLabel: 'Project', targetPaths: [path],
         context: { sourceIdentity: selected.registry, sourceLabel: 'SkillHub', sourceRevision: 'revision', hostLabel: 'Host', initiatedFrom: 'plaza' } })))!
       if (scenario === 'local-change') await writeFile(join(path, 'SKILL.md'), '# User edit')
-      const quarantine = join(home, '.dsh/.skillcli-trash', record.operationId)
+      const quarantine = join(home, '.dsh/.skicli-trash', record.operationId)
       if (scenario === 'commit-ack-lost' || scenario === 'commit-log-failed') {
         const append = operations.recordRemoval.bind(operations)
         let failOnce = true

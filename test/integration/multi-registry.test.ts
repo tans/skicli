@@ -24,7 +24,7 @@ afterEach(() => {
 })
 
 async function readCreds(home: string): Promise<{ tokens: Record<string, string> }> {
-  return JSON.parse(await readFile(join(home, '.skillcli', 'credentials.json'), 'utf-8'))
+  return JSON.parse(await readFile(join(home, '.skicli', 'credentials.json'), 'utf-8'))
 }
 
 describe('multi-registry credential isolation', () => {

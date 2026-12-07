@@ -148,7 +148,7 @@ describe('cross-command — local lifecycle', () => {
 
     // Inventory has exactly one target, not two duplicates.
     const inv = JSON.parse(
-      await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')
+      await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')
     ) as { records: Array<{ slug: string; targets: Array<{ installDir: string }> }> }
     const item = inv.records.find(i => i.slug === 'pdf-parser')
     expect(item?.targets).toHaveLength(1)
@@ -276,7 +276,7 @@ describe('cross-command — filesystem drift', () => {
     // Inventory still has the entry — doctor preserved it because the
     // installDir was NOT in the (now-empty) scan result.
     const inv = JSON.parse(
-      await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')
+      await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')
     ) as { records: Array<{ slug: string }> }
     expect(inv.records.find(i => i.slug === 'pdf-parser')).toBeDefined()
 
@@ -300,7 +300,7 @@ describe('cross-command — doctor idempotence', () => {
     const env = await createTempHome()
 
     // Seed one valid metadata file.
-    const metaDir = join(env.cwd, '.codex', 'skills', 'pdf-parser', '.skillcli')
+    const metaDir = join(env.cwd, '.codex', 'skills', 'pdf-parser', '.skicli')
     await mkdir(metaDir, { recursive: true })
     await writeFile(join(metaDir, 'metadata.json'), JSON.stringify({
       registry: 'https://skillhub.minapp.xin',
@@ -312,10 +312,10 @@ describe('cross-command — doctor idempotence', () => {
     }))
 
     await runCli(['doctor'], { HOME: env.home, USERPROFILE: env.home }, { cwd: env.cwd })
-    const after1 = await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')
+    const after1 = await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')
 
     await runCli(['doctor'], { HOME: env.home, USERPROFILE: env.home }, { cwd: env.cwd })
-    const after2 = await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')
+    const after2 = await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')
 
     expect(after2).toBe(after1)
   })
@@ -445,7 +445,7 @@ describe('cross-command — metadata.json drift', () => {
     // Corrupt the installed metadata. inventory.json (the authoritative
     // source for `list`) is untouched, so `list` should still work.
     await writeFile(
-      join(installDir, 'pdf-parser', '.skillcli', 'metadata.json'),
+      join(installDir, 'pdf-parser', '.skicli', 'metadata.json'),
       '{ truncated'
     )
 

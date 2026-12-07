@@ -123,8 +123,8 @@ describe('publish command — P0', () => {
     await login(env, registry.url)
 
     const dir = await makeTempDir(['SKILL.md', '# Demo'])
-    await mkdir(join(dir, '.skillcli'), { recursive: true })
-    await writeFile(join(dir, '.skillcli', 'metadata.json'), '{"registry":"private"}')
+    await mkdir(join(dir, '.skicli'), { recursive: true })
+    await writeFile(join(dir, '.skicli', 'metadata.json'), '{"registry":"private"}')
     await mkdir(join(dir, '.skillhub'), { recursive: true })
     await writeFile(join(dir, '.skillhub', 'examples.json'), '{invalid authored content}')
 
@@ -135,7 +135,7 @@ describe('publish command — P0', () => {
 
     expect(result.exitCode).toBe(0)
     expect(registry.received.publish!.archiveEntries).toContain('SKILL.md')
-    expect(registry.received.publish!.archiveEntries).not.toContain('.skillcli/metadata.json')
+    expect(registry.received.publish!.archiveEntries).not.toContain('.skicli/metadata.json')
     expect(registry.received.publish!.archiveEntries).toContain('.skillhub/examples.json')
   })
 
@@ -633,7 +633,7 @@ for (const format of ['directory', 'zip'] as const) {
       const directory = await makeTempDir(['SKILL.md', '# Demo'])
       const content = state === 'ready' ? examplesContent : '{malformed author content}'
       if (state !== 'none') {
-        await mkdir(join(directory, '.skillcli'), { recursive: true })
+        await mkdir(join(directory, '.skicli'), { recursive: true })
         await mkdir(join(directory, '.skillhub'), { recursive: true })
         await writeFile(join(directory, '.skillhub/examples.json'), content)
       }
