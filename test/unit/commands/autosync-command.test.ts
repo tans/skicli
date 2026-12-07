@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { autosyncCommand } from '../../../src/commands/autosync'
 import { systemdUnits, launchAgentPlist, windowsTaskXml } from '../../../src/platform/autosync-scheduler'
+import { userStateDir } from '../../../src/platform/paths'
 
 test('explicit subscription, failed run isolation, disable and scheduled no-op', async () => {
   const home = await mkdtemp(join(tmpdir(), 'skicli-autosync-'))
@@ -24,8 +25,9 @@ test('explicit subscription, failed run isolation, disable and scheduled no-op',
     }
   }
   try {
-    await mkdir(join(home, '.skillcli'))
-    await writeFile(join(home, '.skillcli', 'inventory.json'), JSON.stringify({
+    const stateDir = userStateDir(home)
+    await mkdir(stateDir)
+    await writeFile(join(stateDir, 'inventory.json'), JSON.stringify({
       schemaVersion: 2, records: ['one', 'two'].map(slug => ({
         registry, namespace: 'team', slug,
         targets: [{ agent: 'codex', rootDir: home, installDir: join(home, slug), installedAt: '2026-12-01', version: '1.0.0' }]

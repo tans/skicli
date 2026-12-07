@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from 'bun:test'
 import { createTempHome } from '../helpers/temp-env'
 import { startFakeRegistry } from '../helpers/fake-registry'
 import { runCli } from '../helpers/run-cli'
+import { userStateDir } from '../../src/platform/paths'
 
 let registry: { url: string; stop: () => void } | undefined
 
@@ -117,9 +118,10 @@ describe('whoami command', () => {
 
     const { mkdir, writeFile } = await import('node:fs/promises')
     const { join } = await import('node:path')
-    await mkdir(join(home, '.skillcli'), { recursive: true })
+    const stateDir = userStateDir(home)
+    await mkdir(stateDir, { recursive: true })
     await writeFile(
-      join(home, '.skillcli', 'credentials.json'),
+      join(stateDir, 'credentials.json'),
       JSON.stringify({ tokens: { [registry.url]: 'sk_old_revoked' } })
     )
 
