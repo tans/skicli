@@ -455,7 +455,16 @@ cli
   })
 
 cli
-  .command('eval <action>', 'Prepare, run or compare local Skill evaluations')
+  .command('eval <action>', 'Pull, run, compare or upload Skill evaluations')
+  .option('--coordinate <name>', 'Skill coordinate for pull or upload')
+  .option('--version <v>', 'Exact skill version for pull or upload')
+  .option('--skill-id <id>', 'Numeric skill ID for pull or upload')
+  .option('--version-id <id>', 'Numeric version ID for pull or upload')
+  .option('--registry <url>', 'SkillHub registry for pull or upload')
+  .option('--token <token>', 'API token override for pull or upload')
+  .option('--report <file>', 'Summary report JSON to upload')
+  .option('--agent <id>', 'Actual agent identifier for external compare')
+  .option('--engine <id>', 'Actual evaluation engine identifier for external compare')
   .option('--suite <file>', 'Suite JSON copied from SkillHub')
   .option('--baseline <dir>', 'Isolated fixture without the skill')
   .option('--with-skill <dir>', 'Matching fixture with the skill')
@@ -467,7 +476,7 @@ cli
   .option('--out <file>', 'New JSON output file; never overwritten')
   .option('--trusted', 'Confirm reviewed fixtures and approved model endpoints')
   .option('--json', 'Output JSON')
-  .action((action: string, options: EvalOptions) => runCommand(() => evalCommand(action, options), Boolean(options.json)))
+  .action((action: string, options: EvalOptions) => runCommand(() => evalCommand(action, { ...options, ...(rawStringOption(process.argv.slice(2), '--version') === undefined ? {} : { version: rawStringOption(process.argv.slice(2), '--version')! }) }), Boolean(options.json)))
 
 cli
   .command('publish <path>', 'Publish a local skill package')
