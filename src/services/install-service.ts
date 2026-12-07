@@ -195,7 +195,7 @@ export async function installSkill(options: InstallOptions): Promise<InstallResu
           })
         }
         await options.validateStagedSkill?.(tempDir)
-        const metaDir = join(tempDir, '.skillcli')
+        const metaDir = join(tempDir, '.skicli')
         await options.authorizeTargetMutation?.([metaDir], 'staging')
         await mkdir(metaDir, { recursive: true })
         const previousMetadata = await readInstalledSkillMetadata(skillDir)
@@ -291,7 +291,7 @@ export async function installSkill(options: InstallOptions): Promise<InstallResu
               next: 'pass --force to overwrite'
             })
           }
-          const backupDir = `${item.skillDir}.skillcli-backup-${randomUUID()}`
+          const backupDir = `${item.skillDir}.skicli-backup-${randomUUID()}`
           const move: InstallMove = { phase: 'backup', index, agent: item.target.agent,
             canonicalSkillDir: item.canonicalSkillDir, stagingDir: item.tempDir, backupDir, from: item.skillDir, to: backupDir }
           await observer?.beforeMove?.({ ...move })

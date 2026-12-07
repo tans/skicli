@@ -77,7 +77,7 @@ Confirm the npm name with `npm view skicli`, log in as tans, and publish the fir
 ## Isolation contract
 
 - Command: skicli; npm package: skicli; default registry: https://skillhub.minapp.xin.
-- State: `~/.skicli`. Installation metadata: `.skillcli/metadata.json`.
+- State: `~/.skicli`. Installation metadata in the published 0.2.0: `.skillcli/metadata.json`. This development version writes `.skicli/metadata.json` for new installs.
 - Environment: `SKICLI_REGISTRY` and `SKICLI_TOKEN` configure access to SkillHub. `SKICLI_NPM_REGISTRY` controls where the CLI checks for updates. Starting with the next release, replace the old `SKILLCLI_` prefix with `SKICLI_` in shell and CI configuration.
 - Preserve the existing SkillHub server REST contract, source identity, and .skillhub/examples.json package convention.
 - Keep cross-client target locks shared. Never overwrite an unmanaged or foreign installation.
@@ -86,6 +86,10 @@ Confirm the npm name with `npm view skicli`, log in as tans, and publish the fir
 ### Moving state from an earlier build
 
 Finish any active CLI operations and disable autosync with the earlier CLI before moving its state. If only `~/.skillcli` exists, rename it to `~/.skicli` to keep your registry configuration, login and inventory. If both directories exist, back them up and identify which state to keep before replacing either one. Re-enable autosync with the upgraded CLI and the original subscription list to register the current executable path.
+
+### Installation metadata transition
+
+The planned metadata change leaves existing skill files and `.skillcli/metadata.json` in place. Finish pending operations with the version that created the installation. To switch an existing target, review local changes and remove that specific managed installation with its original CLI before reinstalling. Preserve upstream SkillHub installations and state.
 
 ## Attribution
 

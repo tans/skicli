@@ -46,7 +46,7 @@ async function fixture(count = 2) {
   const target = join(env.cwd, 'skills')
   const run = (action: string, extra: string[] = []) => runCli(['repository', action, '42', '--dir', target, '--registry', server.url.origin, '--json', ...extra],
     { HOME: env.home, USERPROFILE: env.home, SKICLI_TOKEN: 'fake_read_token' })
-  const metadata = async (slug: string) => JSON.parse(await readFile(join(target, slug, '.skillcli/metadata.json'), 'utf8'))
+  const metadata = async (slug: string) => JSON.parse(await readFile(join(target, slug, '.skicli/metadata.json'), 'utf8'))
   return { env, plan, requests, target, run, add, metadata, deny: (slug: string) => { denied = slug } }
 }
 
@@ -54,7 +54,7 @@ test('repository check and upgrade --check remain compatible read-only entry poi
   const f = await fixture(1)
   expect((await f.run('install')).exitCode).toBe(0)
   f.add('skill-0', '2.0.0')
-  const inventoryPath = join(f.env.home, '.skillcli', 'inventory.json')
+  const inventoryPath = join(f.env.home, '.skicli', 'inventory.json')
   const inventory = await readFile(inventoryPath, 'utf8')
   const metadata = await f.metadata('skill-0')
   const checks = [await f.run('check'), await f.run('upgrade', ['--check'])]
@@ -115,7 +115,7 @@ test('legacy metadata without repository provenance remains readable and upgrade
   expect((await f.run('install')).exitCode).toBe(0)
   const metadata = await f.metadata('skill-0')
   delete metadata.sourceRepositoryId
-  await writeFile(join(f.target, 'skill-0/.skillcli/metadata.json'), JSON.stringify(metadata))
+  await writeFile(join(f.target, 'skill-0/.skicli/metadata.json'), JSON.stringify(metadata))
   f.add('skill-0', '2.0.0')
   expect((await f.run('upgrade', ['--check'])).exitCode).toBe(0)
   expect((await f.metadata('skill-0')).version).toBe('1.0.0')
@@ -182,7 +182,7 @@ test('legacy GitHub metadata without ordering evidence is protected without forc
   expect((await f.run('install')).exitCode).toBe(0)
   const old = await f.metadata('skill-0')
   delete old.versionId
-  await writeFile(join(f.target, 'skill-0/.skillcli/metadata.json'), JSON.stringify(old))
+  await writeFile(join(f.target, 'skill-0/.skicli/metadata.json'), JSON.stringify(old))
   expect((await f.run('check')).exitCode).toBe(0) // Exact version/fingerprint needs no ordering migration.
   f.add('skill-0', githubVersion('f', '2'), 201)
   expect((await f.run('upgrade')).exitCode).toBe(6)
@@ -212,7 +212,7 @@ test('an unverifiable disabled target is blocked without aborting safe members',
   expect((await f.run('install')).exitCode).toBe(0)
   await rename(join(f.target, 'skill-0/SKILL.md'), join(f.target, 'skill-0/SKILL.md.disabled'))
   const old = await f.metadata('skill-0')
-  await writeFile(join(f.target, 'skill-0/.skillcli/metadata.json'), JSON.stringify({ ...old, agent: 'different-agent' }))
+  await writeFile(join(f.target, 'skill-0/.skicli/metadata.json'), JSON.stringify({ ...old, agent: 'different-agent' }))
   f.add('skill-0', '2.0.0'); f.add('skill-1', '2.0.0')
   const checked = await f.run('check')
   expect(checked.exitCode, checked.stderr).toBe(6)

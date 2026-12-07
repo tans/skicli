@@ -1,0 +1,22 @@
+name: CLI checks
+on:
+  pull_request:
+  push:
+    branches: [main, feat/skicli-state-directory]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+      - run: node dist/index.js version
+      - run: npm pack --dry-run

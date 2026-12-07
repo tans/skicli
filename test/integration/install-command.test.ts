@@ -68,7 +68,7 @@ describe('install command — P0', () => {
     expect(result.exitCode).toBe(0)
 
     // --- metadata.json ---
-    const metaPath = join(installDir, 'pdf-parser', '.skillcli', 'metadata.json')
+    const metaPath = join(installDir, 'pdf-parser', '.skicli', 'metadata.json')
     const meta = JSON.parse(await readFile(metaPath, 'utf-8'))
     expect(meta).toMatchObject({
       registry: registry.url,
@@ -79,7 +79,7 @@ describe('install command — P0', () => {
     expect(typeof meta.installedAt).toBe('string')
 
     // --- inventory.json ---
-    const inventoryPath = join(env.home, '.skillcli', 'inventory.json')
+    const inventoryPath = join(env.home, '.skicli', 'inventory.json')
     const inventory = JSON.parse(await readFile(inventoryPath, 'utf-8'))
     expect(inventory.records).toBeArray()
     const item = inventory.records.find(
@@ -183,7 +183,7 @@ describe('install command — P1', () => {
     expect(result.exitCode).toBe(0)
     expect(registry.received.resolve?.version).toBe('1.0.0')
 
-    const metaPath = join(installDir, 'pdf-parser', '.skillcli', 'metadata.json')
+    const metaPath = join(installDir, 'pdf-parser', '.skicli', 'metadata.json')
     const meta = JSON.parse(await readFile(metaPath, 'utf-8'))
     expect(meta.version).toBe('1.0.0')
   })
@@ -316,7 +316,7 @@ describe('install command — P1', () => {
 
     expect(result.exitCode).toBe(0)
 
-    const metaPath = join(installDir, 'mything', '.skillcli', 'metadata.json')
+    const metaPath = join(installDir, 'mything', '.skicli', 'metadata.json')
     const meta = JSON.parse(await readFile(metaPath, 'utf-8'))
     expect(meta.namespace).toBe('myteam')
     expect(meta.slug).toBe('mything')
@@ -495,7 +495,7 @@ describe('install command — server errors', () => {
     expect(result.stderr).toMatch(/404|not found/i)
 
     // No metadata file should have been created at the install destination.
-    const metaPath = join(installDir, 'no-such-slug', '.skillcli', 'metadata.json')
+    const metaPath = join(installDir, 'no-such-slug', '.skicli', 'metadata.json')
     expect(await Bun.file(metaPath).exists()).toBe(false)
   })
 
@@ -605,7 +605,7 @@ describe('install command — server errors', () => {
     )
     expect(result.exitCode).toBe(0)
     expect(await Bun.file(join(installDir, 'pdf-parser', 'SKILL.md')).exists()).toBe(true)
-    expect(await Bun.file(join(installDir, 'pdf-parser', '.skillcli', 'metadata.json')).exists()).toBe(true)
+    expect(await Bun.file(join(installDir, 'pdf-parser', '.skicli', 'metadata.json')).exists()).toBe(true)
   })
 
   test('install --dir pointing at a regular file (not a directory) fails before download', async () => {
@@ -693,7 +693,7 @@ describe('install command — multi-agent & auto-detect', () => {
     const parsed = JSON.parse(result.stdout) as { installed: Array<{ agent: string; dir: string }> }
     expect(parsed.installed).toEqual([{ agent: 'dsh', dir: installDir }])
     expect(JSON.parse(await readFile(
-      join(installDir, '.skillcli', 'metadata.json'),
+      join(installDir, '.skicli', 'metadata.json'),
       'utf-8'
     )).agent).toBe('dsh')
   })
@@ -724,7 +724,7 @@ describe('install command — multi-agent & auto-detect', () => {
       '.dsh',
       'skills',
       'pdf-parser',
-      '.skillcli',
+      '.skicli',
       'metadata.json'
     )).exists()).toBe(true)
   })
@@ -755,10 +755,10 @@ describe('install command — multi-agent & auto-detect', () => {
     const parsed = JSON.parse(result.stdout) as { installed: Array<{ agent: string; dir: string }> }
     expect(parsed.installed).toEqual([{ agent: 'pi', dir: installDir }])
 
-    const metadataPath = join(installDir, '.skillcli', 'metadata.json')
+    const metadataPath = join(installDir, '.skicli', 'metadata.json')
     expect(JSON.parse(await readFile(metadataPath, 'utf-8')).agent).toBe('pi')
 
-    const inventory = JSON.parse(await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')) as {
+    const inventory = JSON.parse(await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')) as {
       records: Array<{ targets: Array<{ agent: string; installDir: string }> }>
     }
     expect(inventory.records[0]?.targets[0]).toMatchObject({ agent: 'pi', installDir })
@@ -790,7 +790,7 @@ describe('install command — multi-agent & auto-detect', () => {
       '.pi',
       'skills',
       'pdf-parser',
-      '.skillcli',
+      '.skicli',
       'metadata.json'
     )).exists()).toBe(true)
   })
@@ -826,13 +826,13 @@ describe('install command — multi-agent & auto-detect', () => {
       '.acode',
       'skills',
       'pdf-parser',
-      '.skillcli',
+      '.skicli',
       'metadata.json'
     )
     expect(await Bun.file(metadataPath).exists()).toBe(true)
     expect(JSON.parse(await readFile(metadataPath, 'utf-8')).agent).toBe('astudio')
 
-    const inventory = JSON.parse(await readFile(join(env.home, '.skillcli', 'inventory.json'), 'utf-8')) as {
+    const inventory = JSON.parse(await readFile(join(env.home, '.skicli', 'inventory.json'), 'utf-8')) as {
       records: Array<{ targets: Array<{ agent: string }> }>
     }
     expect(inventory.records[0]?.targets[0]?.agent).toBe('astudio')
@@ -864,8 +864,8 @@ describe('install command — multi-agent & auto-detect', () => {
     expect(agents).toEqual(['claude-code', 'codex'])
 
     // Both metadata files exist on disk under user-level <home>/.<agent>/skills.
-    expect(await Bun.file(join(env.home, '.codex', 'skills', 'pdf-parser', '.skillcli', 'metadata.json')).exists()).toBe(true)
-    expect(await Bun.file(join(env.home, '.claude', 'skills', 'pdf-parser', '.skillcli', 'metadata.json')).exists()).toBe(true)
+    expect(await Bun.file(join(env.home, '.codex', 'skills', 'pdf-parser', '.skicli', 'metadata.json')).exists()).toBe(true)
+    expect(await Bun.file(join(env.home, '.claude', 'skills', 'pdf-parser', '.skicli', 'metadata.json')).exists()).toBe(true)
   })
 
   test('duplicate --agent dedupes to one target', async () => {
@@ -1031,7 +1031,7 @@ describe('install command — multi-agent & auto-detect', () => {
       )
       expect(result.exitCode).not.toBe(0)
       // No metadata should have been written.
-      expect(await Bun.file(join(installDir, 'pdf-parser', '.skillcli', 'metadata.json')).exists()).toBe(false)
+      expect(await Bun.file(join(installDir, 'pdf-parser', '.skicli', 'metadata.json')).exists()).toBe(false)
     } finally {
       server.stop()
     }
@@ -1148,7 +1148,7 @@ describe('install command — --scope', () => {
     expect(parsed.installed[0]?.agent).toBe('pi')
     expect(parsed.installed[0]?.dir).toMatch(/[/\\]\.pi[/\\]skills[/\\]foo/)
     expect(JSON.parse(await readFile(
-      join(installDir, '.skillcli', 'metadata.json'),
+      join(installDir, '.skicli', 'metadata.json'),
       'utf-8'
     )).agent).toBe('pi')
   })
@@ -1174,7 +1174,7 @@ describe('install command — --scope', () => {
     )
 
     expect(result.exitCode).toBe(0)
-    const metaPath = join(env.cwd, '.codex', 'skills', 'foo', '.skillcli', 'metadata.json')
+    const metaPath = join(env.cwd, '.codex', 'skills', 'foo', '.skicli', 'metadata.json')
     const meta = JSON.parse(await readFile(metaPath, 'utf-8'))
     expect(meta.slug).toBe('foo')
   })
@@ -1200,7 +1200,7 @@ describe('install command — --scope', () => {
     )
 
     expect(result.exitCode).toBe(0)
-    const metaPath = join(env.home, '.codex', 'skills', 'foo', '.skillcli', 'metadata.json')
+    const metaPath = join(env.home, '.codex', 'skills', 'foo', '.skicli', 'metadata.json')
     const meta = JSON.parse(await readFile(metaPath, 'utf-8'))
     expect(meta.slug).toBe('foo')
   })
@@ -1226,7 +1226,7 @@ describe('install command — --scope', () => {
     )
 
     expect(result.exitCode).toBe(0)
-    const metaPath = join(env.home, '.agents', 'skills', 'foo', '.skillcli', 'metadata.json')
+    const metaPath = join(env.home, '.agents', 'skills', 'foo', '.skicli', 'metadata.json')
     const meta = JSON.parse(await readFile(metaPath, 'utf-8'))
     expect(meta.slug).toBe('foo')
   })

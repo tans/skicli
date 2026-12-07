@@ -31,7 +31,7 @@ async function remainingBackup(path: string, before: Raw, beforeDirectories?: re
   try { await lstat(path) } catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined; throw error }
   await assertChangeTreeBudget(path)
   const expected: Record<string, string> = { ...before.files,
-    '.skillcli/metadata.json': createHash('sha256').update(before.metadata).digest('hex') }
+    '.skicli/metadata.json': createHash('sha256').update(before.metadata).digest('hex') }
   const files: Record<string, string> = {}, directories: string[] = []
   const walk = async (current: string): Promise<void> => {
     const info = await lstat(current), local = relative(path, current).split('\\').join('/')
@@ -77,7 +77,7 @@ export class FileResetStore {
       const i = value.intent
       if (i.beforeDirectories && (!Array.isArray(i.beforeDirectories) || i.beforeDirectories.some(path => typeof path !== 'string' || path.startsWith('/') || path.includes('\\') || path.split('/').some(part => part === '.' || part === '..')))) throw new Error('Corrupt reset directory proof')
       if (i.target !== join(i.root, i.slug) || i.target !== value.targetPaths[0]
-        || i.staging !== `${i.target}.skillcli-reset-stage-${id}` || i.backup !== `${i.target}.skillcli-backup-${id}`
+        || i.staging !== `${i.target}.skicli-reset-stage-${id}` || i.backup !== `${i.target}.skicli-backup-${id}`
         || i.snapshot.baseline.targets[0]?.path !== i.target) throw new Error('Corrupt file reset intent')
     }
     return value
@@ -130,7 +130,7 @@ export class FileResetStore {
         || record.targetPaths.length !== 1 || record.targetPaths[0] !== target || !request.paths.length
         || new Set(request.paths).size !== request.paths.length
         || request.paths.some(path => !snapshot.changes.some(file => file.path === path))) throw new Error('File reset parameters changed')
-      const staging = `${target}.skillcli-reset-stage-${request.operationId}`, backup = `${target}.skillcli-backup-${request.operationId}`
+      const staging = `${target}.skicli-reset-stage-${request.operationId}`, backup = `${target}.skicli-backup-${request.operationId}`
       let stagingCreated = false
       try {
         await withOriginal(this.state, snapshot, async original => {

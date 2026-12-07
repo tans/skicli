@@ -6,7 +6,7 @@ import { runCli } from '../helpers/run-cli'
 
 /**
  * Seed a single skill metadata file under the given scan root.
- * Doctor scans its cwd for `.<agent>/skills/<slug>/.skillcli/metadata.json`,
+ * Doctor scans its cwd for `.<agent>/skills/<slug>/.skicli/metadata.json`,
  * so we seed fixtures inside `scanRoot` (a temp dir) and pass that same dir
  * as the CLI's cwd — no writes into the repo working tree.
  */
@@ -22,7 +22,7 @@ async function seedSkill(scanRoot: string, options: {
     installedAt: string
   }
 }): Promise<void> {
-  const metaDir = join(scanRoot, options.agentDir, 'skills', options.slug, '.skillcli')
+  const metaDir = join(scanRoot, options.agentDir, 'skills', options.slug, '.skicli')
   await mkdir(metaDir, { recursive: true })
   await writeFile(join(metaDir, 'metadata.json'), JSON.stringify(options.metadata))
 }
@@ -41,7 +41,7 @@ describe('doctor command', () => {
     const json = JSON.parse(result.stdout)
     expect(json.ok).toBe(true)
     expect(typeof json.inventoryPath).toBe('string')
-    expect(json.inventoryPath).toContain('.skillcli')
+    expect(json.inventoryPath).toContain('.skicli')
     expect(json.inventoryPath).toContain('inventory.json')
     expect(json.backupPath).toBeNull()
     expect(json.itemsScanned).toBe(0)
@@ -62,7 +62,7 @@ describe('doctor command', () => {
 
     expect(result.exitCode).toBe(0)
     expect(result.stdout).toContain('Inventory:')
-    expect(result.stdout).toContain('.skillcli')
+    expect(result.stdout).toContain('.skicli')
     expect(result.stdout).toContain('inventory.json')
     expect(result.stdout).toContain('Scanned: 0 items, 0 targets')
     expect(result.stdout).not.toContain('Backup:')
@@ -91,7 +91,7 @@ describe('doctor command', () => {
 
     expect(result.exitCode).toBe(0)
 
-    const inventoryPath = join(home, '.skillcli', 'inventory.json')
+    const inventoryPath = join(home, '.skicli', 'inventory.json')
     const raw = await readFile(inventoryPath, 'utf-8')
     const inventory = JSON.parse(raw) as { records: Array<{
       namespace: string
@@ -192,7 +192,7 @@ describe('doctor command', () => {
     expect(json.itemsScanned).toBe(1)
     expect(json.targetsScanned).toBe(2)
     expect(json.conflicts).toHaveLength(0)
-    const inventory = JSON.parse(await readFile(join(home, '.skillcli', 'inventory.json'), 'utf-8')) as {
+    const inventory = JSON.parse(await readFile(join(home, '.skicli', 'inventory.json'), 'utf-8')) as {
       schemaVersion: number; records: Array<{ targets: Array<{ version: string }> }>
     }
     expect(inventory.schemaVersion).toBe(2)
@@ -209,14 +209,14 @@ describe('doctor command', () => {
   test('doctor reports skipped entries for malformed and incomplete metadata', async () => {
     const { home, cwd } = await createTempHome()
 
-    // (1) Bad JSON: triggers the catch around JSON.parse → "no .skillcli/metadata.json"
+    // (1) Bad JSON: triggers the catch around JSON.parse → "no .skicli/metadata.json"
     //     because the catch block is shared with the readFile failure path.
-    const badJsonDir = join(cwd, '.codex', 'skills', 'broken-json', '.skillcli')
+    const badJsonDir = join(cwd, '.codex', 'skills', 'broken-json', '.skicli')
     await mkdir(badJsonDir, { recursive: true })
     await writeFile(join(badJsonDir, 'metadata.json'), '{ this is not json')
 
     // (2) Incomplete fields: parses fine but is missing `version`.
-    const incompleteDir = join(cwd, '.claude', 'skills', 'incomplete', '.skillcli')
+    const incompleteDir = join(cwd, '.claude', 'skills', 'incomplete', '.skicli')
     await mkdir(incompleteDir, { recursive: true })
     await writeFile(
       join(incompleteDir, 'metadata.json'),
@@ -267,7 +267,7 @@ describe('doctor command', () => {
 
     expect(json.itemsScanned).toBe(1) // only good-skill
     const inventory = JSON.parse(
-      await readFile(join(home, '.skillcli', 'inventory.json'), 'utf-8')
+      await readFile(join(home, '.skicli', 'inventory.json'), 'utf-8')
     ) as { records: Array<{ slug: string }> }
     expect(inventory.records).toHaveLength(1)
     expect(inventory.records[0]?.slug).toBe('good-skill')
@@ -276,7 +276,7 @@ describe('doctor command', () => {
   test('doctor backs up existing inventory.json and reports backupPath', async () => {
     const { home, cwd } = await createTempHome()
 
-    const skillhubDir = join(home, '.skillcli')
+    const skillhubDir = join(home, '.skicli')
     await mkdir(skillhubDir, { recursive: true })
     const inventoryPath = join(skillhubDir, 'inventory.json')
     const originalContent = JSON.stringify({ items: [{ registry: 'old', namespace: 'x', slug: 'y', version: '0.0.1', targets: [] }] })
@@ -300,7 +300,7 @@ describe('doctor command', () => {
   test('doctor merges with existing inventory and preserves out-of-cwd entries', async () => {
     const { home, cwd } = await createTempHome()
 
-    const skillhubDir = join(home, '.skillcli')
+    const skillhubDir = join(home, '.skicli')
     await mkdir(skillhubDir, { recursive: true })
     const inventoryPath = join(skillhubDir, 'inventory.json')
 
@@ -360,7 +360,7 @@ describe('doctor command', () => {
 
   // -------------------------------------------------------------------------
   // P1 — Symlink safety: doctor must skip (not follow) symlinked agent /
-  // skill / .skillcli directories. This protects against malicious or
+  // skill / .skicli directories. This protects against malicious or
   // accidental symlinks that would otherwise let metadata be slurped from
   // arbitrary filesystem locations.
   // -------------------------------------------------------------------------
@@ -369,7 +369,7 @@ describe('doctor command', () => {
     const { symlink, mkdir: mkdirP } = await import('node:fs/promises')
 
     // Real target with a valid metadata file off in /tmp.
-    const realRoot = join(cwd, '__real__', '.codex', 'skills', 'pdf-parser', '.skillcli')
+    const realRoot = join(cwd, '__real__', '.codex', 'skills', 'pdf-parser', '.skicli')
     await mkdirP(realRoot, { recursive: true })
     await writeFile(join(realRoot, 'metadata.json'), JSON.stringify({
       registry: 'https://skillhub.minapp.xin', namespace: 'global', slug: 'pdf-parser',
@@ -397,9 +397,9 @@ describe('doctor command', () => {
     const { home, cwd } = await createTempHome()
     const { symlink, mkdir: mkdirP } = await import('node:fs/promises')
 
-    // Real metadata under cwd/__real__/pdf-parser/.skillcli/
+    // Real metadata under cwd/__real__/pdf-parser/.skicli/
     const realSlug = join(cwd, '__real__', 'pdf-parser')
-    const realSkillhub = join(realSlug, '.skillcli')
+    const realSkillhub = join(realSlug, '.skicli')
     await mkdirP(realSkillhub, { recursive: true })
     await writeFile(join(realSkillhub, 'metadata.json'), JSON.stringify({
       registry: 'https://skillhub.minapp.xin', namespace: 'global', slug: 'pdf-parser',
@@ -427,11 +427,11 @@ describe('doctor command', () => {
     expect(symlinked?.reason).toContain('regular directory')
   })
 
-  test('doctor skips a .skillcli dir that is a symlink', async () => {
+  test('doctor skips a .skicli dir that is a symlink', async () => {
     const { home, cwd } = await createTempHome()
     const { symlink, mkdir: mkdirP } = await import('node:fs/promises')
 
-    // Real metadata reachable through a symlinked .skillcli directory.
+    // Real metadata reachable through a symlinked .skicli directory.
     const realSkillhub = join(cwd, '__real_meta__')
     await mkdirP(realSkillhub, { recursive: true })
     await writeFile(join(realSkillhub, 'metadata.json'), JSON.stringify({
@@ -441,7 +441,7 @@ describe('doctor command', () => {
 
     const slugDir = join(cwd, '.codex', 'skills', 'pdf-parser')
     await mkdirP(slugDir, { recursive: true })
-    await symlink(realSkillhub, join(slugDir, '.skillcli'))
+    await symlink(realSkillhub, join(slugDir, '.skicli'))
 
     const result = await runCli(['doctor', '--json'], {
       HOME: home, USERPROFILE: home

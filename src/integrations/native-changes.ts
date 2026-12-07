@@ -34,7 +34,7 @@ export async function assertChanges(inventory: InventoryStore, snapshot: ReadyCh
 }
 export function physicalPath(snapshot: ReadyChanges, path: string): string {
   if (!path || isAbsolute(path) || path.includes('\\') || path.split('/').some(part => !part || part === '.' || part === '..')
-    || path === '.skillcli/metadata.json' || path === 'SKILL.md.disabled') throw new Error('Invalid change path')
+    || path === '.skicli/metadata.json' || path === 'SKILL.md.disabled') throw new Error('Invalid change path')
   return path === 'SKILL.md' && snapshot.installationState === 'disabled' ? 'SKILL.md.disabled' : path
 }
 export async function privateDirectory(path: string): Promise<void> {
@@ -158,7 +158,7 @@ export async function prepareVersionChanges(state: string, inventory: InventoryS
 export async function rawSnapshot(directory: string): Promise<{files: Record<string, string>; metadata: string}> {
   await assertOwnedRegularTree(directory)
   await treeBytes(directory)
-  return { files: (await snapshotSkillDirectory(directory)).files, metadata: await readFile(join(directory, '.skillcli', 'metadata.json'), 'utf8') }
+  return { files: (await snapshotSkillDirectory(directory)).files, metadata: await readFile(join(directory, '.skicli', 'metadata.json'), 'utf8') }
 }
 export async function treeBytes(directory: string): Promise<number> {
   let bytes = 0

@@ -32,7 +32,7 @@ export async function runDoctor(cwd: string, home?: string): Promise<DoctorResul
   const skipped: DoctorResult['skipped'] = []
   const conflicts: DoctorResult['conflicts'] = []
 
-  // Scan <cwd>/.*/skills/<slug>/.skillcli/metadata.json
+  // Scan <cwd>/.*/skills/<slug>/.skicli/metadata.json
   const entries = await scanMetadata(cwd, skipped)
 
   // Group by registry + namespace + slug
@@ -191,15 +191,15 @@ async function scanMetadata(cwd: string, skipped: DoctorResult['skipped']): Prom
           continue
         }
       }
-      const skillhubDir = join(slugPath, '.skillcli')
+      const skillhubDir = join(slugPath, '.skicli')
       try {
         const skillhubSt = await lstat(skillhubDir)
         if (skillhubSt.isSymbolicLink() || !skillhubSt.isDirectory()) {
-          skipped.push({ path: slugPath, reason: '.skillcli is not a regular directory' })
+          skipped.push({ path: slugPath, reason: '.skicli is not a regular directory' })
           continue
         }
       } catch {
-        skipped.push({ path: slugPath, reason: 'no .skillcli directory' })
+        skipped.push({ path: slugPath, reason: 'no .skicli directory' })
         continue
       }
       const metadataPath = join(skillhubDir, 'metadata.json')
@@ -212,7 +212,7 @@ async function scanMetadata(cwd: string, skipped: DoctorResult['skipped']): Prom
         }
         results.push({ metadata, installDir: slugPath })
       } catch {
-        skipped.push({ path: slugPath, reason: 'no .skillcli/metadata.json' })
+        skipped.push({ path: slugPath, reason: 'no .skicli/metadata.json' })
       }
     }
   }

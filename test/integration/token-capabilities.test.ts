@@ -45,7 +45,7 @@ describe('token capability CLI compatibility', () => {
     const registry = `http://127.0.0.1:${server.port}`
     const runtime = { HOME: env.home, USERPROFILE: env.home }
     await runCli(['login', '--registry', registry, '--token', 'test-token'], runtime)
-    const before = await readFile(`${env.home}/.skillcli/credentials.json`, 'utf8')
+    const before = await readFile(`${env.home}/.skicli/credentials.json`, 'utf8')
     for (const output of [[], ['--json']]) {
       const denied = await runCli(['remove', 'sample', '--remote', '--hard', '--registry', registry, ...output], runtime)
       expect(denied.exitCode).toBe(2)
@@ -54,7 +54,7 @@ describe('token capability CLI compatibility', () => {
       expect(denied.stderr).toContain('skicli login --token')
       if (output.length) expect(JSON.parse(denied.stderr).details.errorCode).toBe('error.apiToken.scope.missing')
     }
-    expect(await readFile(`${env.home}/.skillcli/credentials.json`, 'utf8')).toBe(before)
+    expect(await readFile(`${env.home}/.skicli/credentials.json`, 'utf8')).toBe(before)
     expect(paths.filter(path => path.startsWith('POST'))).toEqual([])
     expect(paths.filter(path => path.startsWith('DELETE'))).toHaveLength(2)
   })
