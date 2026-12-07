@@ -117,9 +117,11 @@ export const commands = {
     examples: ['skicli doctor', 'skicli doctor --json', 'skicli doctor --health', 'skicli doctor --health --offline --json']
   },
   eval: {
-    summary: 'Prepare, run or compare local Skill evaluations',
-    usage: 'skicli eval <init|run|compare> --suite <file> --model <name> --out <file> [options]',
+    summary: 'Pull, run, compare or upload Skill evaluations',
+    usage: 'skicli eval <pull|upload|init|run|compare> [options]',
     examples: [
+      'skicli eval pull --coordinate @team/demo --version 1.0.0 --out suite.json',
+      'skicli eval upload --coordinate @team/demo --version 1.0.0 --report report.json',
       'skicli eval init --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --out promptfooconfig.json',
       'skicli eval run --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --repeat 3 --trusted --out report.json',
       'skicli eval compare --suite suite.json --results results.json --model MODEL --repeat 3 --out report.json'
