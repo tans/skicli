@@ -40,6 +40,21 @@ skicli eval compare --suite suite.json --results results.json --model MODEL --re
 
 Use exactly the same suite, model and two provider labels (baseline, with-skill). Compare is a self-reported import converter, not independent verification of the model, skill contents or fixture parity. Import report.json manually in the selected version's SkillHub Eval tab. Only counts and model/runner identifiers are exported by skicli; raw Promptfoo results are sensitive. No direct token upload or automatic publishing in this preview.
 
+## Eval transfer and cross-agent comparison (preview)
+
+With a compatible SkillHub server and a skill-owner token holding `skill:manage`:
+
+```sh
+skicli eval pull --coordinate @team/demo --version 1.0.0 --out suite.json
+# Run the existing eval run command for Codex, then:
+skicli eval upload --coordinate @team/demo --version 1.0.0 --report report.json
+# For externally executed Promptfoo-compatible paired results:
+skicli eval compare --suite suite.json --results claude-results.json --agent claude-code --model MODEL --repeat 3 --out claude-report.json
+skicli eval upload --coordinate @team/demo --version 1.0.0 --report claude-report.json
+```
+
+Alternatively use `--skill-id ID --version-id ID` for both transfer commands, including versions not resolvable by coordinate. Pull never overwrites an existing file. Upload accepts summary counts only, checks the current suite and verifies the returned report ID. Native run remains Codex-only; external results must genuinely come from the named Agent, use the same suite, exact skill version, equivalent isolated fixtures/tools/permissions, judge/rubric and repetitions. Compare accepts the existing Promptfoo paired result format (baseline, with-skill). Other harnesses can produce the same summary schema directly; no built-in Claude Code, OpenCode or DSH runner yet. Reports are self-reported, not certified. Different model identifiers must remain separate. No raw traces or outputs are uploaded. Use HTTPS outside loopback. Existing manual import remains available.
+
 ## Development
 
 After importing source:
