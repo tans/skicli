@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Move local CLI state to `~/.skicli`.
+
 ## 0.2.0
 
 - Add opt-in background updates for explicitly subscribed skills using the native user scheduler.

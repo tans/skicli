@@ -35,7 +35,7 @@ The default interval is 15 minutes (5–1440 accepted). Re-running enable replac
 
 Scheduling uses macOS LaunchAgents, Linux systemd user timers or Windows Task Scheduler with the current user's interactive identity. No administrator privileges or resident Node daemon required. A logged-in user session and working scheduler are required; Linux unattended operation after logout depends on system configuration. The installed Node and CLI entry paths must remain available; re-enable after moving or reinstalling them. The schedule cannot guarantee updates during sleep or offline periods. Use status to inspect the configured subscription, scheduler registration/activity probe and last completed run. Failed checks are retried on subsequent intervals. A per-user gate prevents overlapping runs; disabling may need retry if a run is active. Manual run is available even after disabling the schedule.
 
-State is stored under the existing `~/.skillcli/autosync/` directory, including the last completed report (no raw errors or credentials). Native scheduler registration must be verified on each supported OS before release. Agent hot reload is not guaranteed; restart affected Agent sessions if necessary. This is opt-in client subscription, not server-side enterprise policy assignment or push.
+State is stored under `~/.skicli/autosync/`, including the last completed report (no raw errors or credentials). Native scheduler registration must be verified on each supported OS before release. Agent hot reload is not guaranteed; restart affected Agent sessions if necessary. This is opt-in client subscription, not server-side enterprise policy assignment or push.
 
 ## Skill evaluation (preview)
 
@@ -77,11 +77,15 @@ Confirm the npm name with `npm view skicli`, log in as tans, and publish the fir
 ## Isolation contract
 
 - Command: skicli; npm package: skicli; default registry: https://skillhub.minapp.xin.
-- State: `~/.skillcli`. Installation metadata: `.skillcli/metadata.json`.
+- State: `~/.skicli`. Installation metadata: `.skillcli/metadata.json`.
 - Environment: `SKICLI_REGISTRY` and `SKICLI_TOKEN` configure access to SkillHub. `SKICLI_NPM_REGISTRY` controls where the CLI checks for updates. Starting with the next release, replace the old `SKILLCLI_` prefix with `SKICLI_` in shell and CI configuration.
 - Preserve the existing SkillHub server REST contract, source identity, and .skillhub/examples.json package convention.
 - Keep cross-client target locks shared. Never overwrite an unmanaged or foreign installation.
 - Test coexistence with upstream SkillHub, including install/upgrade/remove, concurrent access, and credential isolation before release.
+
+### Moving state from an earlier build
+
+Finish any active CLI operations and disable autosync with the earlier CLI before moving its state. If only `~/.skillcli` exists, rename it to `~/.skicli` to keep your registry configuration, login and inventory. If both directories exist, back them up and identify which state to keep before replacing either one. Re-enable autosync with the upgraded CLI and the original subscription list to register the current executable path.
 
 ## Attribution
 
