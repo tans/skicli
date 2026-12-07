@@ -1,3 +1,4 @@
+import { evalTransfer, type EvalTransferOptions } from './eval-transfer'
 import { randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import { mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
@@ -20,7 +21,9 @@ const suiteSchema = z.object({
   })).min(1).max(50) })
 })
 export type EvalSuite = z.infer<typeof suiteSchema>
-export interface EvalOptions {
+export interface EvalOptions extends EvalTransferOptions {
+  agent?: string
+  engine?: string
   suite?: string
   baseline?: string
   withSkill?: string
@@ -112,7 +115,7 @@ export function makeEvalConfig(suite: EvalSuite, paths: FixturePaths, model: str
 }
 
 // An importable summary contains no output, prompt, trace, credential or tool log.
-export function buildEvalReport(suite: EvalSuite, raw: unknown, model: string, repeats: number) {
+export function buildEvalReport(suite: EvalSuite, raw: unknown, model: string, repeats: number, agent = 'codex', engine = 'promptfoo') {
   const parsed = z.object({ results: z.union([z.array(rowSchema), z.object({ results: z.array(rowSchema) })]) }).safeParse(raw)
   if (!parsed.success) fail('Unrecognized Promptfoo JSON export')
   const rows = Array.isArray(parsed.data.results) ? parsed.data.results : parsed.data.results.results
@@ -135,7 +138,7 @@ export function buildEvalReport(suite: EvalSuite, raw: unknown, model: string, r
     if (c.baseline !== repeats || c.skill !== repeats) fail('Missing or duplicated evaluation arm for case ' + caseId)
     return { caseId, repeats, baselinePassed: c.baselinePassed, skillPassed: c.skillPassed }
   })
-  return { reportId: randomUUID(), suiteId: suite.id, agent: 'codex', model, engine: 'promptfoo', cases }
+  return { reportId: randomUUID(), suiteId: suite.id, agent, model, engine, cases }
 }
 
 async function executePromptfoo(config: string, output: string, repeats: number, root: string): Promise<void> {
@@ -157,7 +160,9 @@ async function executePromptfoo(config: string, output: string, repeats: number,
 }
 
 export async function evalCommand(action: string, options: EvalOptions): Promise<string> {
-  if (!['init', 'run', 'compare'].includes(action)) throw new CliError('Expected eval init, run or compare', EXIT.usage)
+  if (action === 'pull' || action === 'upload') return evalTransfer(action, options)
+  if (action !== 'compare' && (options.agent !== undefined || options.engine !== undefined)) fail('--agent and --engine are only supported by eval compare; native run uses Codex')
+  if (!['init', 'run', 'compare'].includes(action)) throw new CliError('Expected eval pull, init, run, compare or upload', EXIT.usage)
   const suite = parseSuite(await jsonFile(required(options.suite, '--suite'), 2 * 1024 * 1024))
   const model = required(options.model, '--model')
   if (!identifier.safeParse(model).success) fail('Invalid model identifier')
@@ -165,7 +170,10 @@ export async function evalCommand(action: string, options: EvalOptions): Promise
   if (await pathExists(out)) throw new CliError('Output already exists', EXIT.filesystem)
   const repeats = repeatCount(options.repeat)
   if (action === 'compare') {
-    const result = buildEvalReport(suite, await jsonFile(required(options.results, '--results'), 128 * 1024 * 1024), model, repeats)
+    const agent = options.agent ?? 'codex'
+    const engine = options.engine ?? 'promptfoo'
+    if (!identifier.safeParse(agent).success || !identifier.safeParse(engine).success) fail('Invalid agent or engine identifier')
+    const result = buildEvalReport(suite, await jsonFile(required(options.results, '--results'), 128 * 1024 * 1024), model, repeats, agent, engine)
     await newJson(out, result)
   } else {
     const judge = required(options.judge, '--judge')
