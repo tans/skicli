@@ -123,8 +123,12 @@ export const commands = {
   },
   eval: {
     summary: 'Pull, run, compare or upload Skill evaluations',
-    usage: 'skicli eval <pull|upload|init|run|compare> [options]',
+    usage: 'skicli eval <config|static|sandbox|pull|upload|init|run|compare> [options]',
     examples: [
+      'skicli eval config --base-url https://gateway.example/v1 --model MODEL',
+      'skicli eval static --skill-dir ./skill --trusted --out review.md',
+      'skicli eval sandbox init',
+      'skicli eval run --agent pi --sandbox docker --network eval-restricted --suite suite.json --baseline ./fixtures --skill-dir ./skill --trusted --out report.json',
       'skicli eval pull --coordinate @team/demo --version 1.0.0 --out suite.json',
       'skicli eval upload --coordinate @team/demo --version 1.0.0 --report report.json',
       'skicli eval init --suite suite.json --baseline ./baseline --with-skill ./candidate --codex-home ./codex-home --model MODEL --judge openai:JUDGE --out promptfooconfig.json',
