@@ -465,7 +465,7 @@ cli
   })
 
 cli
-  .command('eval <action>', 'Pull, run, compare or upload Skill evaluations')
+  .command('eval <action> [subaction]', 'Configure, review, run, compare or upload Skill evaluations')
   .option('--coordinate <name>', 'Skill coordinate for pull or upload')
   .option('--version <v>', 'Exact skill version for pull or upload')
   .option('--skill-id <id>', 'Numeric skill ID for pull or upload')
@@ -473,7 +473,12 @@ cli
   .option('--registry <url>', 'SkillHub registry for pull or upload')
   .option('--token <token>', 'API token override for pull or upload')
   .option('--report <file>', 'Summary report JSON to upload')
-  .option('--agent <id>', 'Actual agent identifier for external compare')
+  .option('--agent <id>', 'Agent for Pi evaluation or external compare')
+  .option('--base-url <url>', 'HTTPS OpenAI-compatible model endpoint')
+  .option('--judge-model <name>', 'Pi judge model (defaults to configured model)')
+  .option('--skill-dir <path>', 'Reviewed exact-version skill directory')
+  .option('--sandbox <backend>', 'Runtime isolation backend: docker')
+  .option('--network <name>', 'Explicitly reviewed Docker network')
   .option('--engine <id>', 'Actual evaluation engine identifier for external compare')
   .option('--suite <file>', 'Suite JSON copied from SkillHub')
   .option('--baseline <dir>', 'Isolated fixture without the skill')
@@ -486,7 +491,7 @@ cli
   .option('--out <file>', 'New JSON output file; never overwritten')
   .option('--trusted', 'Confirm reviewed fixtures and approved model endpoints')
   .option('--json', 'Output JSON')
-  .action((action: string, options: EvalOptions) => runCommand(() => evalCommand(action, { ...options, ...(rawStringOption(process.argv.slice(2), '--version') === undefined ? {} : { version: rawStringOption(process.argv.slice(2), '--version')! }) }), Boolean(options.json)))
+  .action((action: string, subaction: string | undefined, options: EvalOptions) => runCommand(() => evalCommand(action, { ...options, ...(subaction === undefined ? {} : { subaction }), ...(rawStringOption(process.argv.slice(2), '--version') === undefined ? {} : { version: rawStringOption(process.argv.slice(2), '--version')! }) }), Boolean(options.json)))
 
 cli
   .command('publish <path>', 'Publish a local skill package')
