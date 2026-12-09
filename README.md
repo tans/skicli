@@ -72,6 +72,42 @@ skicli eval upload --coordinate @team/demo --version 1.0.0 --report claude-repor
 
 Alternatively use `--skill-id ID --version-id ID` for both transfer commands, including versions not resolvable by coordinate. Pull never overwrites an existing file. Upload accepts summary counts only, checks the current suite and verifies the returned report ID. Native run remains Codex-only; external results must genuinely come from the named Agent, use the same suite, exact skill version, equivalent isolated fixtures/tools/permissions, judge/rubric and repetitions. Compare accepts the existing Promptfoo paired result format (baseline, with-skill). Other harnesses can produce the same summary schema directly; no built-in Claude Code, OpenCode or DSH runner yet. Reports are self-reported, not certified. Different model identifiers must remain separate. No raw traces or outputs are uploaded. Use HTTPS outside loopback. Existing manual import remains available.
 
+## Pi evaluation and Docker sandbox (experimental)
+
+The existing Codex/Promptfoo commands remain unchanged. Pi uses a single
+OpenAI-compatible HTTPS endpoint configuration for local review, runtime and
+grading. The key is supplied via the environment, not stored in config.
+
+```sh
+export SKICLI_EVAL_API_KEY=YOUR_DEDICATED_LIMITED_TOKEN
+skicli eval config --base-url https://gateway.example/v1 --model MODEL --judge-model JUDGE
+skicli eval static --skill-dir ./skill --trusted --out review.md
+skicli eval sandbox init
+skicli eval sandbox status
+skicli eval run --agent pi --sandbox docker --network eval-restricted --suite suite.json --baseline ./fixtures --skill-dir ./skill --repeat 3 --trusted --out report.json
+```
+
+Static review requires a separately installed Pi CLI and uses only SKILL.md as
+untrusted data, with tools disabled. It does not execute code, resolve
+references, certify a version or upload a report.
+
+Runtime requires Docker on a POSIX host and an administrator-provisioned
+restricted network named by --network. The CLI does not configure an egress
+firewall. Do not use this preview for untrusted public submissions. Use only
+reviewed skills and synthetic fixtures on a dedicated test machine. The
+runner token is readable by code inside the container: use a limited,
+revocable token, never a production key. Do not put credentials or host
+project instructions in fixtures. The base image and apt packages are not
+digest-pinned in this preview. Local image ID is fixed for each run.
+
+Each case/arm/repetition runs sequentially in a fresh container; only the
+candidate arm mounts the skill. The local Pi judge grades observable text
+against the suite, not tool traces or artifact contents. No runtime security,
+trigger or artifact certification is implied. The summary uses the existing
+report format; review exact version, fixture parity and model identity before
+uploading. No automatic upload, remote package retrieval, persistent trace
+collection, Codex Docker runner or untrusted-code isolation is included yet.
+
 ## Development
 
 After importing source:
