@@ -1,3 +1,4 @@
+import { piEvalConfig, staticPiEval, piSandbox, runPiDocker, type PiEvalOptions } from './eval-pi'
 import { evalTransfer, type EvalTransferOptions } from './eval-transfer'
 import { randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
@@ -21,7 +22,8 @@ const suiteSchema = z.object({
   })).min(1).max(50) })
 })
 export type EvalSuite = z.infer<typeof suiteSchema>
-export interface EvalOptions extends EvalTransferOptions {
+export interface EvalOptions extends EvalTransferOptions, PiEvalOptions {
+  subaction?: string
   agent?: string
   engine?: string
   suite?: string
@@ -160,9 +162,22 @@ async function executePromptfoo(config: string, output: string, repeats: number,
 }
 
 export async function evalCommand(action: string, options: EvalOptions): Promise<string> {
+  if (action !== 'sandbox' && options.subaction !== undefined) fail('Unexpected eval subaction')
+  if (action === 'config') return piEvalConfig(options)
+  if (action === 'static') return staticPiEval(options)
+  if (action === 'sandbox') return piSandbox(options.subaction, options)
+  if (action === 'run' && (options.agent === 'pi' || options.sandbox !== undefined)) {
+    const suite = parseSuite(await jsonFile(required(options.suite, '--suite'), 2 * 1024 * 1024))
+    const out = resolve(required(options.out, '--out'))
+    if (await pathExists(out)) throw new CliError('Output already exists', EXIT.filesystem)
+    const repeats = repeatCount(options.repeat)
+    const result = await runPiDocker(suite, options, repeats)
+    await newJson(out, buildEvalReport(suite, result.raw, result.model, repeats, 'pi', 'skicli-docker'))
+    return printResult({ ok: true, path: out, next: 'Review summary before uploading to the matching SkillHub version' }, Boolean(options.json))
+  }
   if (action === 'pull' || action === 'upload') return evalTransfer(action, options)
   if (action !== 'compare' && (options.agent !== undefined || options.engine !== undefined)) fail('--agent and --engine are only supported by eval compare; native run uses Codex')
-  if (!['init', 'run', 'compare'].includes(action)) throw new CliError('Expected eval pull, init, run, compare or upload', EXIT.usage)
+  if (!['init', 'run', 'compare'].includes(action)) throw new CliError('Expected eval config, static, sandbox, pull, init, run, compare or upload', EXIT.usage)
   const suite = parseSuite(await jsonFile(required(options.suite, '--suite'), 2 * 1024 * 1024))
   const model = required(options.model, '--model')
   if (!identifier.safeParse(model).success) fail('Invalid model identifier')
